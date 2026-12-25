@@ -1,0 +1,324 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { SlotPicker } from "@/components/SlotPicker";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { friendlyError, STATUS_LABELS, useBranches, type Appointment, type AppointmentStatus } from "@/lib/admin-data";
+import { cairoToday, errorMessage, formatDateTime, formatShortDate, formatTime } from "@/lib/format";
+
+interface DialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function AddReportDialog({ appointment, open, onOpenChange }: DialogProps & { appointment: Appointment }) {
+  const queryClient = useQueryClient();
+  const [content, setContent] = useState("");
+  const [reportDate, setReportDate] = useState(cairoToday());
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      const { error } = await supabase.from("medical_reports").insert({
+        patient_id: appointment.patient_id,
+        appointment_id: appointment.id,
+        content: content.trim(),
+        report_date: reportDate,
+        created_by_name: auth.user?.email ?? "",
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Report saved");
+      setContent("");
+      void queryClient.invalidateQueries({ queryKey: ["admin"] });
+      onOpenChange(false);
+    },
+    onError: (error) => toast.error(friendlyError(errorMessage(error))),
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add medical report</DialogTitle>
+          <DialogDescription>
+            {appointment.patient_name} · booking #{appointment.booking_number} ·{" "}
+            {formatShortDate(appointment.appt_date, "en")}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div>
+            <Label htmlFor="report-date">Report date</Label>
+            <Input
+              id="report-date"
+              type="date"
+              className="mt-1.5"
+              value={reportDate}
+              onChange={(event) => setReportDate(event.target.value)}
+            />
+          </div>
+          <div>
+            <Label htmlFor="report-content">Report</Label>
+            <Textarea
+              id="report-content"
+              className="mt-1.5 min-h-40"
+              maxLength={10000}
+              value={content}
+              onChange={(event) => setContent(event.target.value)}
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button disabled={!content.trim() || !reportDate || save.isPending} onClick={() => save.mutate()}>
+            {save.isPending ? "Saving…" : "Save report"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function ReportsList({ patientId }: { patientId: string }) {
+  const reports = useQuery({
+    queryKey: ["admin", "reports", patientId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("medical_reports")
+        .select("*, appointments(booking_number, appt_date)")
+        .eq("patient_id", patientId)
+        .order("report_date", { ascending: false })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  if (reports.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (reports.isError) return <p className="text-sm text-destructive">Could not load the reports.</p>;
+  if (reports.data.length === 0)
+    return <p className="text-sm text-muted-foreground">No medical reports for this patient yet.</p>;
+
+  return (
+    <ul className="space-y-3">
+      {reports.data.map((report) => (
+        <li key={report.id} className="rounded-xl border border-border bg-background p-4">
+          <p className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
+            <span>{formatShortDate(report.report_date, "en")}</span>
+            <span>
+              Booking #{report.appointments.booking_number} ·{" "}
+              {formatShortDate(report.appointments.appt_date, "en")}
+            </span>
+          </p>
+          <p className="mt-2 text-sm whitespace-pre-wrap text-foreground">{report.content}</p>
+          {report.created_by_name && (
+            <p className="mt-2 text-xs text-muted-foreground">Written by {report.created_by_name}</p>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ReportsDialog({
+  patientId,
+  patientName,
+  open,
+  onOpenChange,
+}: DialogProps & { patientId: string; patientName: string }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Medical reports</DialogTitle>
+          <DialogDescription>All reports for {patientName}, newest first.</DialogDescription>
+        </DialogHeader>
+        <ReportsList patientId={patientId} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function RescheduleDialog({ appointment, open, onOpenChange }: DialogProps & { appointment: Appointment }) {
+  const queryClient = useQueryClient();
+  const { branches } = useBranches();
+  const [branchId, setBranchId] = useState(appointment.branch_id);
+  const [date, setDate] = useState<string | null>(null);
+  const [time, setTime] = useState<string | null>(null);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!date || !time) return;
+      const { error } = await supabase.rpc("reschedule_appointment", {
+        p_id: appointment.id,
+        p_branch: branchId,
+        p_date: date,
+        p_time: time,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Appointment postponed to the new time");
+      void queryClient.invalidateQueries({ queryKey: ["admin"] });
+      void queryClient.invalidateQueries({ queryKey: ["availability"] });
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      toast.error(friendlyError(errorMessage(error)));
+      void queryClient.invalidateQueries({ queryKey: ["availability"] });
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Postpone appointment</DialogTitle>
+          <DialogDescription>
+            {appointment.patient_name} · booking #{appointment.booking_number} · currently{" "}
+            {formatShortDate(appointment.appt_date, "en")} at {formatTime(appointment.appt_time, "en")}. The old
+            time becomes free again.
+          </DialogDescription>
+        </DialogHeader>
+        <div>
+          <Label>Branch</Label>
+          <Select
+            value={branchId}
+            onValueChange={(value) => {
+              setBranchId(value);
+              setDate(null);
+              setTime(null);
+            }}
+          >
+            <SelectTrigger className="mt-1.5 w-full" aria-label="Branch">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {branches.map((branch) => (
+                <SelectItem key={branch.id} value={branch.id}>
+                  {branch.name_en}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <SlotPicker
+          branchId={branchId}
+          date={date}
+          time={time}
+          onDateChange={(next) => {
+            setDate(next);
+            setTime(null);
+          }}
+          onTimeChange={setTime}
+          lang="en"
+          labels={{
+            chooseDate: "New date",
+            chooseTime: "New time",
+            noDates: "No free days at this branch in the coming weeks.",
+            noSlots: "No free times on this day.",
+            pickDateFirst: "Choose a date to see the free times.",
+            loading: "Loading…",
+          }}
+        />
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button disabled={!date || !time || save.isPending} onClick={() => save.mutate()}>
+            {save.isPending ? "Saving…" : "Move appointment"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+export function HistoryDialog({ appointment, open, onOpenChange }: DialogProps & { appointment: Appointment }) {
+  const { branchName } = useBranches();
+  const history = useQuery({
+    queryKey: ["admin", "history", appointment.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("audit_log")
+        .select("*")
+        .eq("table_name", "appointments")
+        .eq("row_id", appointment.id)
+        .order("changed_at", { ascending: false })
+        .order("id", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const describe = (action: string, oldData: unknown, newData: unknown): string[] => {
+    const before = asRecord(oldData);
+    const after = asRecord(newData);
+    if (action === "INSERT")
+      return [
+        `Booked for ${formatShortDate(String(after["appt_date"]), "en")} at ${formatTime(String(after["appt_time"]), "en")} — ${branchName(String(after["branch_id"]))}`,
+      ];
+    const lines: string[] = [];
+    if (before["status"] !== after["status"]) {
+      const from = STATUS_LABELS[before["status"] as AppointmentStatus] ?? String(before["status"]);
+      const to = STATUS_LABELS[after["status"] as AppointmentStatus] ?? String(after["status"]);
+      lines.push(`Status: ${from} → ${to}`);
+    }
+    if (before["appt_date"] !== after["appt_date"] || before["appt_time"] !== after["appt_time"])
+      lines.push(
+        `Time: ${formatShortDate(String(before["appt_date"]), "en")} ${formatTime(String(before["appt_time"]), "en")} → ${formatShortDate(String(after["appt_date"]), "en")} ${formatTime(String(after["appt_time"]), "en")}`,
+      );
+    if (before["branch_id"] !== after["branch_id"])
+      lines.push(`Branch: ${branchName(String(before["branch_id"]))} → ${branchName(String(after["branch_id"]))}`);
+    return lines.length > 0 ? lines : ["Details updated"];
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Appointment history</DialogTitle>
+          <DialogDescription>
+            Every change to booking #{appointment.booking_number}, newest first.
+          </DialogDescription>
+        </DialogHeader>
+        {history.isPending ? (
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        ) : history.isError ? (
+          <p className="text-sm text-destructive">Could not load the history.</p>
+        ) : (
+          <ol className="space-y-3">
+            {history.data.map((row) => (
+              <li key={row.id} className="rounded-xl border border-border bg-background p-3">
+                <p className="text-xs font-semibold text-muted-foreground">
+                  {formatDateTime(row.changed_at)} · {row.changed_by ? "by staff" : "by patient (online booking)"}
+                </p>
+                {describe(row.action, row.old_data, row.new_data).map((line) => (
+                  <p key={line} className="mt-1 text-sm text-foreground">
+                    {line}
+                  </p>
+                ))}
+              </li>
+            ))}
+          </ol>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
