@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, MapPin } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { SiteLayout } from "@/components/site/SiteLayout";
@@ -46,6 +46,15 @@ function BookPage() {
   const [form, setForm] = useState({ name: "", phone: "", age: "", gender: "" });
   const [errors, setErrors] = useState<PatientErrors>({});
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+
+  // Preselect the branch when arriving from a branch card (/book#<branch id>).
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (branches.some((item) => item.id === id)) {
+      setBranchId(id);
+      setStep(2);
+    }
+  }, []);
 
   const branch = branches.find((item) => item.id === branchId);
   const branchName = (id: string | null) => {
