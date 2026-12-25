@@ -2,13 +2,15 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarCheck, Clock, GraduationCap, MapPin, MessageCircle, Phone, UserCheck } from "lucide-react";
 
-import clinicImage from "@/assets/clinic-interior.jpg.asset.json";
-import doctorImage from "@/assets/doctor-placeholder.jpg.asset.json";
 import { Button } from "@/components/ui/button";
 import { branchesQuery, servicesQuery, settingsQuery } from "@/lib/clinic-data";
 import { whatsappLink } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import { serviceIcon } from "@/lib/service-icons";
+
+// Files live in /public so they are served by any host.
+const clinicImage = { url: "/clinic.jpg" };
+const doctorImage = { url: "/doctor.jpg" };
 
 function Eyebrow({ children }: { children: string }) {
   return (
@@ -181,14 +183,16 @@ export function BranchesSection() {
             key={branch.id}
             className="flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft"
           >
-            <img
-              src={branch.image_url || clinicImage.url}
-              alt={pick(branch.name_en, branch.name_ar)}
-              width={1536}
-              height={1024}
-              loading="lazy"
-              className="aspect-[3/2] w-full object-cover"
-            />
+            <Link to="/book" hash={branch.id} aria-label={`${t("bookHere")}: ${pick(branch.name_en, branch.name_ar)}`}>
+              <img
+                src={branch.image_url || clinicImage.url}
+                alt={pick(branch.name_en, branch.name_ar)}
+                width={1536}
+                height={1024}
+                loading="lazy"
+                className="aspect-[3/2] w-full object-cover"
+              />
+            </Link>
             <div className="flex flex-1 flex-col p-6">
               <h3 className="text-xl font-semibold text-foreground">{pick(branch.name_en, branch.name_ar)}</h3>
               <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
@@ -213,7 +217,7 @@ export function BranchesSection() {
                   </Button>
                 )}
                 <Button asChild variant="ghost" className="rounded-full text-primary">
-                  <Link to="/book">
+                  <Link to="/book" hash={branch.id}>
                     {t("bookHere")}
                     <ArrowRight className="rtl:rotate-180" />
                   </Link>
