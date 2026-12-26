@@ -216,7 +216,10 @@
   --ring: oklch(0.76 0.09 190);
 }
 /* The footer stays dark, so its text stays light. */
-.dark footer { color: oklch(0.95 0.008 95); }
+.dark footer {
+  --primary-foreground: oklch(0.95 0.008 95);
+  color: var(--primary-foreground);
+}
 .dark {
   --sidebar: oklch(0.23 0.035 202);
   --sidebar-foreground: oklch(0.93 0.015 180);

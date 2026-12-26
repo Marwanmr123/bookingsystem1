@@ -172,7 +172,41 @@ export function BackupButton() {
           [k, v !== null && typeof v === "object" ? JSON.stringify(v).slice(0, 32000) : v])));
         XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(flat), table);
       }
-      XLSX.writeFile(book, `backup-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      // A readable report sheet, plus every report image, packed into one zip.
+      const { default: JSZip } = await import("jszip");
+      const zip = new JSZip();
+      const reports = [];
+      let missing = 0;
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase.from("medical_reports")
+          .select("*, patients(name, phone), appointments(booking_number)")
+          .order("id").range(from, from + 999);
+        if (error) throw error;
+        for (const r of data) {
+          let file = "";
+          if (r.image_path) {
+            const image = await supabase.storage.from("reports").download(r.image_path);
+            if (image.data) {
+              const patient = `${r.patients?.name ?? ""} ${r.patients?.phone ?? ""}`.replace(/[\\/:*?"<>|]/g, "-");
+              file = `reports/${patient}/${r.report_date}-${r.id.slice(0, 8)}.${r.image_path.split(".").pop()}`;
+              zip.file(file, image.data);
+            } else missing++;
+          }
+          reports.push({ "المريض": r.patients?.name, "التليفون": r.patients?.phone,
+            "رقم الحجز": r.appointments?.booking_number, "التاريخ": r.report_date,
+            "التقرير": r.content, "ملف الصورة": file, "كتبه": r.created_by_name });
+        }
+        if (data.length < 1000) break;
+      }
+      XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(reports), "تقارير المرضى");
+      const day = new Date().toISOString().slice(0, 10);
+      zip.file(`backup-${day}.xlsx`, XLSX.write(book, { type: "array", bookType: "xlsx" }));
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(await zip.generateAsync({ type: "blob" }));
+      link.download = `backup-${day}.zip`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      if (missing) toast.error(L(`${missing} صورة تقرير متحملتش`, `${missing} report images failed to download`));
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {
@@ -181,7 +215,7 @@ export function BackupButton() {
   };
   return (
     <Button variant="outline" size="sm" disabled={busy} onClick={() => void backup()}>
-      {busy ? L("جاري التحضير…", "Preparing…") : "Backup Excel"}
+      {busy ? L("جاري التحضير…", "Preparing…") : "Backup"}
     </Button>
   );
 }
