@@ -112,7 +112,7 @@ export function PatientActions({ patient, onDeleted }: { patient: Patient; onDel
   });
 
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className="flex w-max flex-nowrap items-center gap-1">
       <SendToDoctor patientId={patient.id} />
       <Button variant="outline" size="sm" onClick={() => {
         setForm({ name: patient.name, phone: patient.phone, age: String(patient.age ?? ""), gender: patient.gender ?? "male" });
