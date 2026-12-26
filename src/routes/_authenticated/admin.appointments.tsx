@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 
 import { AppointmentsTable } from "@/components/admin/AppointmentsTable";
+import { AddBookingButton } from "@/components/admin/add-dialogs";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,7 +95,9 @@ function AppointmentsPage() {
       <PageHeader
         title="Appointments"
         description="Today's appointments by default. Change the date, search or filter to find others."
-      />
+      >
+        <AddBookingButton />
+      </PageHeader>
 
       <div className="mb-4 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>

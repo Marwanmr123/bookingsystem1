@@ -179,6 +179,7 @@ export type Database = {
           created_by: string | null
           created_by_name: string
           id: string
+          image_path: string | null
           patient_id: string
           report_date: string
         }
@@ -190,6 +191,7 @@ export type Database = {
           created_by?: string | null
           created_by_name?: string
           id?: string
+          image_path?: string | null
           patient_id: string
           report_date?: string
         }
@@ -200,6 +202,7 @@ export type Database = {
           created_by?: string | null
           created_by_name?: string
           id?: string
+          image_path?: string | null
           patient_id?: string
           report_date?: string
         }

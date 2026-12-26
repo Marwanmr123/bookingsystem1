@@ -465,8 +465,19 @@ function BranchForm({ branch }: { branch: Branch }) {
         <Field label="Branch phone (optional)" htmlFor={idFor("phone")}>
           <Input id={idFor("phone")} type="tel" value={form.phone} onChange={set("phone")} />
         </Field>
-        <Field label="Branch photo (link to an image, optional)" htmlFor={idFor("image")} wide>
-          <Input id={idFor("image")} type="url" placeholder="https://…" value={form.image_url} onChange={set("image_url")} />
+        <Field label="Branch photo (max 5 MB)" htmlFor={idFor("image")} wide>
+          <Input id={idFor("image")} type="file" accept="image/jpeg,image/png,image/webp"
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              const path = `${branch.id}-${Date.now()}.${file.name.split(".").pop()}`;
+              const { error } = await supabase.storage.from("branch-images").upload(path, file);
+              if (error) return void toast.error(error.message);
+              const url = supabase.storage.from("branch-images").getPublicUrl(path).data.publicUrl;
+              setForm((prev) => ({ ...prev, image_url: url }));
+              toast.success("Photo uploaded. Press Save branch.");
+            }} />
+          {form.image_url && <img src={form.image_url} alt="" className="mt-2 h-24 rounded-lg object-cover" />}
         </Field>
       </div>
       <Button type="submit" className="mt-5" disabled={save.isPending}>

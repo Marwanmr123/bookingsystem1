@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
 
+import { AddPatientButton } from "@/components/admin/add-dialogs";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,7 +59,9 @@ function PatientsPage() {
       <PageHeader
         title="Patients"
         description="Everyone who has booked. A patient is recognised by phone number, so repeat visits stay in one profile."
-      />
+      >
+        <AddPatientButton />
+      </PageHeader>
       <div className="relative mb-4 max-w-md">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input

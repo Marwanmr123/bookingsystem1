@@ -21,12 +21,18 @@ interface DialogProps {
 export function AddReportDialog({ appointment, open, onOpenChange }: DialogProps & { appointment: Appointment }) {
   const queryClient = useQueryClient();
   const [content, setContent] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [reportDate, setReportDate] = useState(cairoToday());
 
   const save = useMutation({
     mutationFn: async () => {
       const { data: auth } = await supabase.auth.getUser();
+      if (!file) return;
+      const path = `${appointment.patient_id}/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
+      const upload = await supabase.storage.from("reports").upload(path, file);
+      if (upload.error) throw upload.error;
       const { error } = await supabase.from("medical_reports").insert({
+        image_path: path,
         patient_id: appointment.patient_id,
         appointment_id: appointment.id,
         content: content.trim(),
@@ -38,6 +44,7 @@ export function AddReportDialog({ appointment, open, onOpenChange }: DialogProps
     onSuccess: () => {
       toast.success("Report saved");
       setContent("");
+      setFile(null);
       void queryClient.invalidateQueries({ queryKey: ["admin"] });
       onOpenChange(false);
     },
@@ -66,10 +73,15 @@ export function AddReportDialog({ appointment, open, onOpenChange }: DialogProps
             />
           </div>
           <div>
-            <Label htmlFor="report-content">Report</Label>
+            <Label htmlFor="report-image">Report image (max 5 MB)</Label>
+            <Input id="report-image" type="file" accept="image/jpeg,image/png,image/webp" className="mt-1.5"
+              onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+          </div>
+          <div>
+            <Label htmlFor="report-content">Note (optional)</Label>
             <Textarea
               id="report-content"
-              className="mt-1.5 min-h-40"
+              className="mt-1.5 min-h-20"
               maxLength={10000}
               value={content}
               onChange={(event) => setContent(event.target.value)}
@@ -80,7 +92,7 @@ export function AddReportDialog({ appointment, open, onOpenChange }: DialogProps
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button disabled={!content.trim() || !reportDate || save.isPending} onClick={() => save.mutate()}>
+          <Button disabled={!file || !reportDate || save.isPending} onClick={() => save.mutate()}>
             {save.isPending ? "Saving…" : "Save report"}
           </Button>
         </DialogFooter>
@@ -100,7 +112,13 @@ export function ReportsList({ patientId }: { patientId: string }) {
         .order("report_date", { ascending: false })
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return Promise.all(
+        data.map(async (report) => {
+          if (!report.image_path) return { ...report, imageUrl: null };
+          const signed = await supabase.storage.from("reports").createSignedUrl(report.image_path, 3600);
+          return { ...report, imageUrl: signed.data?.signedUrl ?? null };
+        }),
+      );
     },
   });
 
@@ -121,6 +139,11 @@ export function ReportsList({ patientId }: { patientId: string }) {
             </span>
           </p>
           <p className="mt-2 text-sm whitespace-pre-wrap text-foreground">{report.content}</p>
+          {report.imageUrl && (
+            <a href={report.imageUrl} target="_blank" rel="noreferrer">
+              <img src={report.imageUrl} alt="Medical report" className="mt-2 max-h-72 rounded-lg" />
+            </a>
+          )}
           {report.created_by_name && (
             <p className="mt-2 text-xs text-muted-foreground">Written by {report.created_by_name}</p>
           )}
