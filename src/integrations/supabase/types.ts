@@ -463,6 +463,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      working_times: { Args: { p_date: string }; Returns: { branch_id: string; slot_time: string }[] }
       delete_patient: { Args: { p_id: string }; Returns: undefined }
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }

@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { branchesQuery, settingsQuery } from "@/lib/clinic-data";
+import { ChatBot } from "@/components/site/ChatBot";
 import { whatsappLink } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 
@@ -233,6 +234,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
       <Footer />
       <WhatsAppButton />
+      <ChatBot />
     </div>
   );
 }
