@@ -17,7 +17,7 @@ export const Route = createFileRoute("/about")({
 function AboutPage() {
   return (
     <SiteLayout>
-      <AboutSection />
+      <AboutSection showPhoto />
       <BranchesSection />
     </SiteLayout>
   );

@@ -29,7 +29,7 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-x-0 top-0 -z-10 h-[85%] bg-secondary" />
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:pt-20">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:pt-20">
         <div>
           <Eyebrow>{pick(settings?.specialty_en, settings?.specialty_ar)}</Eyebrow>
           <h1 className="mt-5 text-4xl leading-[1.1] font-semibold text-foreground sm:text-5xl lg:text-6xl">
@@ -62,23 +62,12 @@ export function Hero() {
             ))}
           </ul>
         </div>
-        <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
-          <div className="absolute -end-4 -bottom-4 h-full w-full rounded-[2rem] bg-highlight/60" />
-          <img
-            src={settings?.profile_image_url || doctorImage.url}
-            alt={name}
-            width={1152}
-            height={1440}
-            fetchPriority="high"
-            className="relative aspect-[4/5] w-full rounded-[2rem] object-cover shadow-soft"
-          />
-        </div>
       </div>
     </section>
   );
 }
 
-export function AboutSection() {
+export function AboutSection({ showPhoto = false }: { showPhoto?: boolean }) {
   const { t, pick } = useLang();
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const name = pick(settings?.doctor_name_en, settings?.doctor_name_ar);
@@ -89,7 +78,8 @@ export function AboutSection() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className={showPhoto ? "grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr]" : "max-w-3xl"}>
+        {showPhoto && (
         <img
           src={settings?.profile_image_url || doctorImage.url}
           alt={name}
@@ -98,6 +88,7 @@ export function AboutSection() {
           loading="lazy"
           className="aspect-[4/5] w-full max-w-sm rounded-3xl object-cover"
         />
+        )}
         <div>
           <Eyebrow>{t("aboutEyebrow")}</Eyebrow>
           <h2 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl">{name}</h2>

@@ -18,9 +18,9 @@ function HomePage() {
   return (
     <SiteLayout>
       <Hero />
+      <BranchesSection />
       <AboutSection />
       <ServicesSection />
-      <BranchesSection />
       <ContactSection />
     </SiteLayout>
   );
