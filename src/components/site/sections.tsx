@@ -29,7 +29,7 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-x-0 top-0 -z-10 h-[85%] bg-secondary" />
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:pt-20">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:pt-20">
         <div>
           <Eyebrow>{pick(settings?.specialty_en, settings?.specialty_ar)}</Eyebrow>
           <h1 className="mt-5 text-4xl leading-[1.1] font-semibold text-foreground sm:text-5xl lg:text-6xl">
@@ -61,6 +61,17 @@ export function Hero() {
               </li>
             ))}
           </ul>
+        </div>
+        <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
+          <div className="absolute -end-4 -bottom-4 h-full w-full rounded-[2rem] bg-highlight/60" />
+          <img
+            src={settings?.profile_image_url || doctorImage.url}
+            alt={name}
+            width={1152}
+            height={1440}
+            fetchPriority="high"
+            className="relative aspect-[4/5] w-full rounded-[2rem] object-cover shadow-soft"
+          />
         </div>
       </div>
     </section>
