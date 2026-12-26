@@ -34,56 +34,41 @@ export const visitLabel = (n?: number) =>
 
 export function SendToDoctor({ patientId }: { patientId: string }) {
   const [busy, setBusy] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
-  const [chat, setChat] = useState("");
-  const create = async () => {
+  const send = async () => {
+    // Open the tab during the click, otherwise mobile browsers block it.
+    const tab = window.open("about:blank", "_blank");
     setBusy(true);
     try {
       const [pdf, settings] = await Promise.all([
         buildPatientPdf(patientId),
         supabase.from("site_settings").select("whatsapp").single(),
       ]);
-      setChat(whatsappLink(settings.data?.whatsapp ?? "")?.split("?")[0] ?? "");
-      setFile(pdf);
+      const base = whatsappLink(settings.data?.whatsapp ?? "")?.split("?")[0];
+      if (!base) throw new Error(L("اكتب رقم واتساب الدكتور في الإعدادات", "Add the WhatsApp number in Settings"));
+      const bucket = supabase.storage.from("patient-files");
+      // Keep only the newest file for each patient.
+      const old = await bucket.list(patientId);
+      if (old.data?.length) await bucket.remove(old.data.map((f) => `${patientId}/${f.name}`));
+      const path = `${patientId}/${crypto.randomUUID()}.pdf`;
+      const upload = await bucket.upload(path, pdf, { contentType: "application/pdf" });
+      if (upload.error) throw upload.error;
+      const signed = await bucket.createSignedUrl(path, 172800, { download: pdf.name });
+      if (signed.error) throw signed.error;
+      const text = `ملف المريض: ${pdf.name.replace(/\.pdf$/, "")}\n${signed.data.signedUrl}`;
+      const url = `${base}?text=${encodeURIComponent(text)}`;
+      if (tab) tab.location.href = url;
+      else window.location.href = url;
     } catch (error) {
+      tab?.close();
       toast.error(errorMessage(error));
     } finally {
       setBusy(false);
     }
   };
-  const download = () => {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(file!);
-    link.download = file!.name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-  };
-  // Phones can hand the file straight to WhatsApp; computers cannot.
-  const canShare = !!file && !!navigator.canShare?.({ files: [file] });
   return (
-    <>
-      <Button variant="outline" size="sm" disabled={busy} onClick={() => void create()}>
-        {busy ? L("جاري التجهيز…", "Preparing…") : L("إرسال الملف للدكتور", "Send file to doctor")}
-      </Button>
-      <Dialog open={!!file} onOpenChange={(open) => !open && setFile(null)}>
-        <DialogContent dir={adminLang() === "ar" ? "rtl" : "ltr"}>
-          <DialogHeader>
-            <DialogTitle>{file?.name}</DialogTitle>
-          </DialogHeader>
-          {canShare && (
-            <Button onClick={() => void navigator.share({ files: [file!] }).catch(() => undefined)}>
-              {L("مشاركة على واتساب", "Share to WhatsApp")}
-            </Button>
-          )}
-          <Button variant="outline" onClick={download}>{L("تحميل PDF", "Download PDF")}</Button>
-          {chat && (
-            <Button asChild variant="outline">
-              <a href={chat} target="_blank" rel="noreferrer">{L("فتح شات الدكتور", "Open the doctor's chat")}</a>
-            </Button>
-          )}
-        </DialogContent>
-      </Dialog>
-    </>
+    <Button variant="outline" size="sm" disabled={busy} onClick={() => void send()}>
+      {busy ? L("جاري التجهيز…", "Preparing…") : L("إرسال الملف للدكتور", "Send file to doctor")}
+    </Button>
   );
 }
 
@@ -114,6 +99,9 @@ export function PatientActions({ patient, onDeleted }: { patient: Patient; onDel
       const files = await supabase.storage.from("reports").list(patient.id);
       const { error } = await supabase.rpc("delete_patient", { p_id: patient.id });
       if (error) throw error;
+      const pdfs = await supabase.storage.from("patient-files").list(patient.id);
+      if (pdfs.data?.length)
+        await supabase.storage.from("patient-files").remove(pdfs.data.map((f) => `${patient.id}/${f.name}`));
       if (files.data?.length)
         await supabase.storage.from("reports").remove(files.data.map((f) => `${patient.id}/${f.name}`));
     },
