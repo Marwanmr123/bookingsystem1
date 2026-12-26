@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 
 import { AddPatientButton } from "@/components/admin/add-dialogs";
+import { PatientActions } from "@/components/admin/tools";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,6 +100,7 @@ function PatientsPage() {
                   <TableHead>{tr("Age")}</TableHead>
                   <TableHead>{tr("Gender")}</TableHead>
                   <TableHead>{tr("Registered on")}</TableHead>
+                  <TableHead>{tr("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -117,6 +119,7 @@ function PatientsPage() {
                     <TableCell>{patient.age ?? "–"}</TableCell>
                     <TableCell>{patient.gender ? tr(patient.gender === "male" ? "Male" : "Female") : "–"}</TableCell>
                     <TableCell className="whitespace-nowrap">{formatDateTime(patient.created_at)}</TableCell>
+                    <TableCell><PatientActions patient={patient} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>

@@ -1,4 +1,5 @@
 import { tr, adminLang } from "@/lib/admin-i18n";
+import { SendToDoctor, useVisitNumbers, visitLabel } from "@/components/admin/tools";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { MoreHorizontal } from "lucide-react";
@@ -27,6 +28,7 @@ export function AppointmentsTable({ appointments, emptyText }: { appointments: A
   const { branchName } = useBranches();
   const [dialog, setDialog] = useState<{ kind: DialogKind; appointment: Appointment } | null>(null);
 
+  const visits = useVisitNumbers([...new Set(appointments.map((a) => a.patient_id))]);
   const setStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: AppointmentStatus }) => {
       const { error } = await supabase.from("appointments").update({ status }).eq("id", id);
@@ -80,6 +82,7 @@ export function AppointmentsTable({ appointments, emptyText }: { appointments: A
                     className="text-primary underline-offset-4 hover:underline"
                   >
                     {appointment.patient_name}
+                    <span className="block text-xs font-normal text-muted-foreground">{visitLabel(visits.data?.[appointment.id])}</span>
                   </Link>
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{appointment.patient_phone}</TableCell>
@@ -93,6 +96,10 @@ export function AppointmentsTable({ appointments, emptyText }: { appointments: A
                 </TableCell>
                 <TableCell className="text-end whitespace-nowrap">
                   <Button variant="outline" size="sm" className="me-1" onClick={() => setDialog({ kind: "report", appointment })}>{tr("Add report")}{" "}</Button>
+                  <Button variant="outline" size="sm" className="me-1" onClick={() => setDialog({ kind: "reports", appointment })}>
+                    {tr("View previous reports")}
+                  </Button>
+                  <span className="me-1"><SendToDoctor patientId={appointment.patient_id} /></span>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button

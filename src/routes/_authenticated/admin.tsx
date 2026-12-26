@@ -5,6 +5,7 @@ import { CalendarClock, CalendarDays, ExternalLink, LayoutDashboard, LogOut, Set
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { BackupButton } from "@/components/admin/tools";
 import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -98,7 +99,8 @@ function AdminLayout() {
         </div>
       </aside>
       <main className="min-w-0 p-4 sm:p-6 lg:p-8">
-        <div className="mb-3 flex justify-end">
+        <div className="mb-3 flex justify-end gap-2">
+          <BackupButton />
           <Button variant="outline" size="sm" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
             {lang === "ar" ? "English" : "عربي"}
           </Button>
