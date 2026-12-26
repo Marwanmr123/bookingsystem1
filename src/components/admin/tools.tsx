@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { adminLang } from "@/lib/admin-i18n";
 import { validatePatient } from "@/lib/booking-validation";
+import { buildPatientPdf } from "@/lib/patient-pdf";
 import { errorMessage, whatsappLink } from "@/lib/format";
 
 const L = (ar: string, en: string) => (adminLang() === "ar" ? ar : en);
@@ -32,45 +33,57 @@ export const visitLabel = (n?: number) =>
   !n ? "" : n === 1 ? L("أول مرة", "First visit") : L(`زيارة رقم ${n}`, `Visit #${n}`);
 
 export function SendToDoctor({ patientId }: { patientId: string }) {
-  const send = async () => {
-    // Open the tab during the click, otherwise mobile browsers block it.
-    const tab = window.open("about:blank", "_blank");
+  const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [chat, setChat] = useState("");
+  const create = async () => {
+    setBusy(true);
     try {
-      const [patient, visits, reports, settings] = await Promise.all([
-        supabase.from("patients").select("*").eq("id", patientId).single(),
-        supabase.from("appointments").select("*, branches(name_ar)").eq("patient_id", patientId).order("appt_date"),
-        supabase.from("medical_reports").select("*").eq("patient_id", patientId).order("report_date"),
+      const [pdf, settings] = await Promise.all([
+        buildPatientPdf(patientId),
         supabase.from("site_settings").select("whatsapp").single(),
       ]);
-      const error = patient.error ?? visits.error ?? reports.error ?? settings.error;
-      if (error) throw error;
-      const p = patient.data!;
-      const lines = [`ملف المريض: ${p.name}`, `تليفون: ${p.phone}`, `السن: ${p.age ?? "-"}`,
-        `النوع: ${p.gender === "female" ? "أنثى" : "ذكر"}`, "", "الحجوزات:"];
-      for (const v of visits.data ?? [])
-        lines.push(`#${v.booking_number} - ${v.appt_date} ${v.appt_time.slice(0, 5)} - ${v.branches?.name_ar ?? ""} - ${v.status}`);
-      if (reports.data?.length) lines.push("", "التقارير:");
-      for (const r of reports.data ?? []) {
-        lines.push(`${r.report_date}: ${r.content}`);
-        if (r.image_path) {
-          const signed = await supabase.storage.from("reports").createSignedUrl(r.image_path, 86400);
-          if (signed.data) lines.push(signed.data.signedUrl);
-        }
-      }
-      const base = whatsappLink(settings.data?.whatsapp ?? "");
-      if (!base) throw new Error(L("اكتب رقم واتساب الدكتور في الإعدادات", "Add the WhatsApp number in Settings"));
-      const url = `${base.split("?")[0]}?text=${encodeURIComponent(lines.join("\n"))}`;
-      if (tab) tab.location.href = url;
-      else window.location.href = url;
+      setChat(whatsappLink(settings.data?.whatsapp ?? "")?.split("?")[0] ?? "");
+      setFile(pdf);
     } catch (error) {
-      tab?.close();
       toast.error(errorMessage(error));
+    } finally {
+      setBusy(false);
     }
   };
+  const download = () => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file!);
+    link.download = file!.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  };
+  // Phones can hand the file straight to WhatsApp; computers cannot.
+  const canShare = !!file && !!navigator.canShare?.({ files: [file] });
   return (
-    <Button variant="outline" size="sm" onClick={() => void send()}>
-      {L("إرسال الملف للدكتور", "Send file to doctor")}
-    </Button>
+    <>
+      <Button variant="outline" size="sm" disabled={busy} onClick={() => void create()}>
+        {busy ? L("جاري التجهيز…", "Preparing…") : L("إرسال الملف للدكتور", "Send file to doctor")}
+      </Button>
+      <Dialog open={!!file} onOpenChange={(open) => !open && setFile(null)}>
+        <DialogContent dir={adminLang() === "ar" ? "rtl" : "ltr"}>
+          <DialogHeader>
+            <DialogTitle>{file?.name}</DialogTitle>
+          </DialogHeader>
+          {canShare && (
+            <Button onClick={() => void navigator.share({ files: [file!] }).catch(() => undefined)}>
+              {L("مشاركة على واتساب", "Share to WhatsApp")}
+            </Button>
+          )}
+          <Button variant="outline" onClick={download}>{L("تحميل PDF", "Download PDF")}</Button>
+          {chat && (
+            <Button asChild variant="outline">
+              <a href={chat} target="_blank" rel="noreferrer">{L("فتح شات الدكتور", "Open the doctor's chat")}</a>
+            </Button>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
