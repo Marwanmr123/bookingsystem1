@@ -76,7 +76,7 @@ export function SendToDoctor({ patientId }: { patientId: string }) {
 
 type Patient = { id: string; name: string; phone: string; age: number | null; gender: "male" | "female" | null };
 
-export function PatientActions({ patient }: { patient: Patient }) {
+export function PatientActions({ patient, onDeleted }: { patient: Patient; onDeleted?: () => void }) {
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<"edit" | "delete" | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", age: "", gender: "male" as string });
@@ -104,12 +104,15 @@ export function PatientActions({ patient }: { patient: Patient }) {
       if (files.data?.length)
         await supabase.storage.from("reports").remove(files.data.map((f) => `${patient.id}/${f.name}`));
     },
-    onSuccess: () => done(L("تم المسح", "Deleted")),
+    onSuccess: () => {
+      done(L("تم المسح", "Deleted"));
+      onDeleted?.();
+    },
     onError: (error) => toast.error(errorMessage(error)),
   });
 
   return (
-    <div className="flex gap-1 whitespace-nowrap">
+    <div className="flex flex-wrap gap-1">
       <SendToDoctor patientId={patient.id} />
       <Button variant="outline" size="sm" onClick={() => {
         setForm({ name: patient.name, phone: patient.phone, age: String(patient.age ?? ""), gender: patient.gender ?? "male" });

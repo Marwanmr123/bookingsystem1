@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { ReportsList } from "@/components/admin/appointment-dialogs";
 import { AppointmentsTable } from "@/components/admin/AppointmentsTable";
+import { PatientActions } from "@/components/admin/tools";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { ADMIN_REFRESH_MS } from "@/lib/admin-data";
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/_authenticated/admin/patients/$id")({
 
 function PatientProfilePage() {
   const { id } = Route.useParams();
+  const navigate = Route.useNavigate();
 
   const patient = useQuery({
     queryKey: ["admin", "patients", "profile", id],
@@ -60,7 +62,9 @@ function PatientProfilePage() {
   return (
     <div>
       {back}
-      <PageHeader title={p.name} description={tr("Patient profile: details, booking history and medical reports.")} />
+      <PageHeader title={p.name} description={tr("Patient profile: details, booking history and medical reports.")}>
+        <PatientActions patient={p} onDeleted={() => void navigate({ to: "/admin/patients" })} />
+      </PageHeader>
 
       <section className="rounded-2xl border border-border bg-card p-5">
         <h2 className="text-base font-semibold text-foreground">{tr("Latest recorded information")}</h2>
@@ -69,7 +73,7 @@ function PatientProfilePage() {
             [tr("Name"), p.name],
             [tr("Phone"), p.phone],
             [tr("Age"), p.age != null ? String(p.age) : "–"],
-            [tr("Gender"), p.gender ?? "–"],
+            [tr("Gender"), p.gender ? tr(p.gender === "male" ? "Male" : "Female") : "–"],
             [tr("First booked"), formatDateTime(p.created_at)],
           ].map(([label, value]) => (
             <div key={label}>
