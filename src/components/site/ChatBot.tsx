@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MessageCircleQuestion, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,6 +18,11 @@ export function ChatBot() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [times, setTimes] = useState<string[]>([]);
   const [dayBranches, setDayBranches] = useState<Branch[]>([]);
+  const answerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Bring the answer and its Book link into view once it appears.
+    answerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [answers]);
   const days = Array.from({ length: 14 }, (_, i) =>
     new Date(Date.now() + i * 86400000).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }));
 
@@ -77,12 +82,14 @@ export function ChatBot() {
           <div className="flex flex-wrap gap-2">
             {times.map((t) => <button type="button" key={t} className={chip} onClick={() => void check(t)}>{formatTime(t, lang)}</button>)}
           </div>
+          <div ref={answerRef} className="space-y-2">
           {answers.map((a) => (
             <div key={a.text} role="status" className="rounded-xl bg-secondary p-3 text-sm">
               {a.text}
               {a.branch && <Link to="/book" hash={a.branch} className="mt-1 block font-bold text-primary">{L("احجز", "Book")}</Link>}
             </div>
           ))}
+          </div>
         </div>
       )}
       <Button size="icon" className="size-14 rounded-full" aria-label={L("مساعد الحجز", "Booking assistant")} onClick={() => setOpen(!open)}>
