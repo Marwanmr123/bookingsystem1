@@ -215,11 +215,6 @@
   --input: oklch(1 0 0 / 20%);
   --ring: oklch(0.76 0.09 190);
 }
-/* The footer stays dark, so its text stays light. */
-.dark footer {
-  --primary-foreground: oklch(0.95 0.008 95);
-  color: var(--primary-foreground);
-}
 .dark {
   --sidebar: oklch(0.23 0.035 202);
   --sidebar-foreground: oklch(0.93 0.015 180);
@@ -232,3 +227,8 @@
 }
 /* primary-deep is a dark fill colour, so as text it needs the light teal. */
 .dark .text-primary-deep { color: var(--primary); }
+/* Panels on primary-deep (footer, contact card) stay dark, so their text stays light. */
+.dark .bg-primary-deep {
+  --primary-foreground: oklch(0.95 0.008 95);
+  color: var(--primary-foreground);
+}
