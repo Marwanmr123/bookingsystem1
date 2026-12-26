@@ -289,20 +289,20 @@ export function HistoryDialog({ appointment, open, onOpenChange }: DialogProps &
     const after = asRecord(newData);
     if (action === "INSERT")
       return [
-        `Booked for ${formatShortDate(String(after["appt_date"]), adminLang())} at ${formatTime(String(after["appt_time"]), adminLang())} — ${branchName(String(after["branch_id"]))}`,
+        `${tr("Booked for")} ${formatShortDate(String(after["appt_date"]), adminLang())} ${tr("at")} ${formatTime(String(after["appt_time"]), adminLang())} — ${branchName(String(after["branch_id"]))}`,
       ];
     const lines: string[] = [];
     if (before["status"] !== after["status"]) {
       const from = tr(STATUS_LABELS[before["status"] as AppointmentStatus]) ?? String(before["status"]);
       const to = tr(STATUS_LABELS[after["status"] as AppointmentStatus]) ?? String(after["status"]);
-      lines.push(`Status: ${from} → ${to}`);
+      lines.push(`${tr("Status")}: ${from} → ${to}`);
     }
     if (before["appt_date"] !== after["appt_date"] || before["appt_time"] !== after["appt_time"])
       lines.push(
-        `Time: ${formatShortDate(String(before["appt_date"]), adminLang())} ${formatTime(String(before["appt_time"]), adminLang())} → ${formatShortDate(String(after["appt_date"]), adminLang())} ${formatTime(String(after["appt_time"]), adminLang())}`,
+        `${tr("Time")}: ${formatShortDate(String(before["appt_date"]), adminLang())} ${formatTime(String(before["appt_time"]), adminLang())} → ${formatShortDate(String(after["appt_date"]), adminLang())} ${formatTime(String(after["appt_time"]), adminLang())}`,
       );
     if (before["branch_id"] !== after["branch_id"])
-      lines.push(`Branch: ${branchName(String(before["branch_id"]))} → ${branchName(String(after["branch_id"]))}`);
+      lines.push(`${tr("Branch")}: ${branchName(String(before["branch_id"]))} → ${branchName(String(after["branch_id"]))}`);
     return lines.length > 0 ? lines : [tr("Details updated")];
   };
 

@@ -81,9 +81,7 @@ function AppointmentsPage() {
         query = query.or(filters.join(","));
       }
       const { data, error } = await query
-        .order("appt_date", { ascending: !allDates })
-        .order("appt_time")
-        .order("booking_number")
+        .order("booking_number", { ascending: false })
         .limit(PAGE_LIMIT);
       if (error) throw error;
       return data;

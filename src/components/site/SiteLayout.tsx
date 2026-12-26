@@ -33,14 +33,14 @@ function Header() {
   const specialty = pick(settings?.specialty_en, settings?.specialty_ar);
 
   const languageButton = (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="font-semibold"
-      onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-    >
-      {t("switchLanguage")}
-    </Button>
+    <div role="group" aria-label={t("switchLanguage")} dir="ltr" className="inline-flex shrink-0 rounded-full border border-border bg-secondary p-0.5">
+      {(["ar", "en"] as const).map((code) => (
+        <button key={code} type="button" lang={code} aria-pressed={lang === code} onClick={() => setLang(code)}
+          className={`min-h-8 rounded-full px-3 text-xs font-bold transition-colors ${lang === code ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+          {code === "ar" ? "ع" : "EN"}
+        </button>
+      ))}
+    </div>
   );
 
   return (
@@ -115,7 +115,7 @@ function Footer() {
   const phone = settings?.phone.trim();
 
   return (
-    <footer className="mt-24 bg-primary-deep text-primary-foreground">
+    <footer className="mt-24 pb-24 bg-primary-deep text-primary-foreground">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-1">
           <p className="font-display text-xl font-semibold">

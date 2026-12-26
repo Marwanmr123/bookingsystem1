@@ -113,6 +113,7 @@ const AR: Record<string, string> = {
  "Patient profile: details, booking history and medical reports.": "ملف المريض: البيانات والحجوزات والتقارير",
  "Latest recorded information": "آخر بيانات مسجلة",
  "Name": "الاسم",
+ "Booked for": "اتحجز يوم",
  "Registered on": "تاريخ التسجيل",
  "Newest first": "الأحدث أولاً",
  "Oldest first": "الأقدم أولاً",

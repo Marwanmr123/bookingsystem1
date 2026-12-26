@@ -1,3 +1,4 @@
+import { ar as arLocale } from "react-day-picker/locale";
 import { tr, adminLang } from "@/lib/admin-i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -176,7 +177,7 @@ function SchedulePage() {
         branch_id: draft.branchId === "all" ? null : draft.branchId,
         start_time: timed ? draft.start : null,
         end_time: timed ? draft.end : null,
-        slot_minutes: Number(draft.slot) || 15,
+        slot_minutes: Number(draft.slot) || 30,
         note: draft.note.trim(),
       };
       const { error } = draft.id
@@ -211,7 +212,7 @@ function SchedulePage() {
     branchId: firstBranch,
     start: "14:00",
     end: "20:00",
-    slot: "15",
+    slot: "30",
   });
   const editWeekly = (row: WeeklyRow): WeeklyDraft => ({
     id: row.id,
@@ -228,7 +229,7 @@ function SchedulePage() {
     branchId: kind === "extra" ? firstBranch : "all",
     start: "14:00",
     end: "16:00",
-    slot: "15",
+    slot: "30",
     note: "",
   });
   const editException = (row: ExceptionRow): ExceptionDraft => ({
@@ -284,7 +285,9 @@ function SchedulePage() {
         <TabsContent value="calendar" className="mt-4">
           <div className="grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)]">
             <div className="w-fit rounded-2xl border border-border bg-card p-3">
-              <Calendar
+               <Calendar
+              locale={adminLang() === "ar" ? arLocale : undefined}
+              dir={adminLang() === "ar" ? "rtl" : "ltr"}
                 mode="single"
                 required
                 selected={fromIso(selected)}
