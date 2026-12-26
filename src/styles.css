@@ -194,3 +194,26 @@
 @media (max-width: 767px) {
   input, select, textarea { font-size: 16px !important; }
 }
+
+/* Dark theme in the site's teal palette. */
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.19 0.02 205);
+  --foreground: oklch(0.95 0.008 95);
+  --card: oklch(0.23 0.025 205);
+  --card-foreground: oklch(0.95 0.008 95);
+  --primary: oklch(0.76 0.09 190);
+  --primary-foreground: oklch(0.18 0.03 205);
+  --primary-deep: oklch(0.26 0.045 200);
+  --secondary: oklch(0.28 0.03 195);
+  --secondary-foreground: oklch(0.95 0.008 95);
+  --muted: oklch(0.27 0.02 205);
+  --muted-foreground: oklch(0.74 0.02 190);
+  --accent: oklch(0.3 0.035 195);
+  --accent-foreground: oklch(0.95 0.008 95);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 20%);
+  --ring: oklch(0.76 0.09 190);
+}
+/* The footer stays dark, so its text stays light. */
+.dark footer { color: oklch(0.95 0.008 95); }

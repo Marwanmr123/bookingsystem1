@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Menu, MessageCircle, Phone, X } from "lucide-react";
@@ -34,6 +35,8 @@ function Header() {
   const specialty = pick(settings?.specialty_en, settings?.specialty_ar);
 
   const languageButton = (
+    <div className="flex items-center gap-2">
+    <ThemeToggle />
     <div role="group" aria-label={t("switchLanguage")} dir="ltr" className="inline-flex shrink-0 rounded-full border border-border bg-secondary p-0.5">
       {(["ar", "en"] as const).map((code) => (
         <button key={code} type="button" lang={code} aria-pressed={lang === code} onClick={() => setLang(code)}
@@ -41,6 +44,7 @@ function Header() {
           {code === "ar" ? "ع" : "EN"}
         </button>
       ))}
+    </div>
     </div>
   );
 

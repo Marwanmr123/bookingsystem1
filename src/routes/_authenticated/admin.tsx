@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { setAdminLang, tr } from "@/lib/admin-i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
@@ -100,6 +101,7 @@ function AdminLayout() {
       </aside>
       <main className="min-w-0 p-4 sm:p-6 lg:p-8">
         <div className="mb-3 flex justify-end gap-2">
+          <ThemeToggle />
           <BackupButton />
           <Button variant="outline" size="sm" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
             {lang === "ar" ? "English" : "عربي"}

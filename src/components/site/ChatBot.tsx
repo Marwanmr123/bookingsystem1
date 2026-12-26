@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { formatTime } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 
 type Branch = { id: string; name_ar: string; name_en: string };
@@ -74,7 +75,7 @@ export function ChatBot() {
           )}
           {date && <p className="font-bold">{times.length ? L("اختار الساعة", "Pick a time") : L("الدكتور غير متوفر في اليوم ده.", "The doctor is not available that day.")}</p>}
           <div className="flex flex-wrap gap-2">
-            {times.map((t) => <button type="button" key={t} className={chip} onClick={() => void check(t)}>{t}</button>)}
+            {times.map((t) => <button type="button" key={t} className={chip} onClick={() => void check(t)}>{formatTime(t, lang)}</button>)}
           </div>
           {answers.map((a) => (
             <div key={a.text} role="status" className="rounded-xl bg-secondary p-3 text-sm">
