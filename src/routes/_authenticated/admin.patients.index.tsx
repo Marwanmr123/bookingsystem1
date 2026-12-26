@@ -37,16 +37,17 @@ function PatientsPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [term, setTerm] = useState(search.q ?? "");
+  const [oldestFirst, setOldestFirst] = useState(false);
   const q = cleanSearch(search.q ?? "");
   const show = Math.min(search.show ?? PAGE_SIZE, 1000);
 
   const patients = useQuery({
-    queryKey: ["admin", "patients", "list", q, show],
+    queryKey: ["admin", "patients", "list", q, show, oldestFirst],
     queryFn: async () => {
       let query = supabase.from("patients").select("*", { count: "exact" });
       if (q) query = query.or(`name.ilike.%${q}%,phone.ilike.%${q}%`);
       const { data, error, count } = await query
-        .order("updated_at", { ascending: false })
+        .order("created_at", { ascending: oldestFirst })
         .order("id")
         .range(0, show - 1);
       if (error) throw error;
@@ -63,6 +64,9 @@ function PatientsPage() {
       >
         <AddPatientButton />
       </PageHeader>
+      <Button variant="outline" size="sm" className="mb-3" onClick={() => setOldestFirst((value) => !value)}>
+        {tr(oldestFirst ? "Oldest first" : "Newest first")} ⇅
+      </Button>
       <div className="relative mb-4 max-w-md">
         <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -94,7 +98,7 @@ function PatientsPage() {
                   <TableHead>{tr("Phone")}</TableHead>
                   <TableHead>{tr("Age")}</TableHead>
                   <TableHead>{tr("Gender")}</TableHead>
-                  <TableHead>{tr("Last updated")}</TableHead>
+                  <TableHead>{tr("Registered on")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -111,8 +115,8 @@ function PatientsPage() {
                     </TableCell>
                     <TableCell className="whitespace-nowrap">{patient.phone}</TableCell>
                     <TableCell>{patient.age ?? "–"}</TableCell>
-                    <TableCell className="capitalize">{patient.gender ?? "–"}</TableCell>
-                    <TableCell className="whitespace-nowrap">{formatDateTime(patient.updated_at)}</TableCell>
+                    <TableCell>{patient.gender ? tr(patient.gender === "male" ? "Male" : "Female") : "–"}</TableCell>
+                    <TableCell className="whitespace-nowrap">{formatDateTime(patient.created_at)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
