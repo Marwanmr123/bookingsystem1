@@ -1,3 +1,4 @@
+import { tr } from "@/lib/admin-i18n";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -57,17 +58,17 @@ function PatientsPage() {
   return (
     <div>
       <PageHeader
-        title="Patients"
-        description="Everyone who has booked. A patient is recognised by phone number, so repeat visits stay in one profile."
+        title={tr("Patients")}
+        description={tr("Everyone who has booked. A patient is recognised by phone number, so repeat visits stay in one profile.")}
       >
         <AddPatientButton />
       </PageHeader>
       <div className="relative mb-4 max-w-md">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          aria-label="Search patients"
-          className="bg-card pl-9"
-          placeholder="Search by name or phone"
+          aria-label={tr("Search patients")}
+          className="bg-card ps-9"
+          placeholder={tr("Search by name or phone")}
           value={term}
           onChange={(event) => {
             const value = event.target.value;
@@ -78,22 +79,22 @@ function PatientsPage() {
       </div>
 
       {patients.isPending ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
       ) : patients.isError ? (
-        <p className="rounded-xl bg-destructive-soft p-4 text-sm text-destructive">Could not load the patients.</p>
+        <p className="rounded-xl bg-destructive-soft p-4 text-sm text-destructive">{tr("Could not load the patients.")}</p>
       ) : patients.data.rows.length === 0 ? (
-        <p className="rounded-xl bg-card p-6 text-center text-sm text-muted-foreground">No patients found.</p>
+        <p className="rounded-xl bg-card p-6 text-center text-sm text-muted-foreground">{tr("No patients found.")}</p>
       ) : (
         <>
           <div className="overflow-x-auto rounded-xl border border-border bg-card">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Phone</TableHead>
-                  <TableHead>Age</TableHead>
-                  <TableHead>Gender</TableHead>
-                  <TableHead>Last updated</TableHead>
+                  <TableHead>{tr("Name")}</TableHead>
+                  <TableHead>{tr("Phone")}</TableHead>
+                  <TableHead>{tr("Age")}</TableHead>
+                  <TableHead>{tr("Gender")}</TableHead>
+                  <TableHead>{tr("Last updated")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -118,8 +119,7 @@ function PatientsPage() {
             </Table>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-            <span>
-              Showing {patients.data.rows.length} of {patients.data.total}
+            <span>{tr("Showing")}{" "}{patients.data.rows.length}{" "}{tr("of")}{" "}{patients.data.total}
             </span>
             {patients.data.rows.length < patients.data.total && (
               <Button
@@ -132,9 +132,7 @@ function PatientsPage() {
                     search: (prev) => ({ ...prev, show: show + PAGE_SIZE }),
                   })
                 }
-              >
-                Show more
-              </Button>
+              >{tr("Show more")}{" "}</Button>
             )}
           </div>
         </>

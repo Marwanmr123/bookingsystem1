@@ -1,3 +1,4 @@
+import { tr } from "@/lib/admin-i18n";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
@@ -42,17 +43,15 @@ function PatientProfilePage() {
 
   const back = (
     <Link to="/admin/patients" className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary">
-      <ArrowLeft className="size-4" />
-      All patients
-    </Link>
+      <ArrowLeft className="size-4" />{tr("All patients")}{" "}</Link>
   );
 
-  if (patient.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (patient.isPending) return <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>;
   if (patient.isError || !patient.data)
     return (
       <div>
         {back}
-        <p className="rounded-xl bg-card p-6 text-sm text-muted-foreground">This patient could not be found.</p>
+        <p className="rounded-xl bg-card p-6 text-sm text-muted-foreground">{tr("This patient could not be found.")}</p>
       </div>
     );
 
@@ -61,17 +60,17 @@ function PatientProfilePage() {
   return (
     <div>
       {back}
-      <PageHeader title={p.name} description="Patient profile: details, booking history and medical reports." />
+      <PageHeader title={p.name} description={tr("Patient profile: details, booking history and medical reports.")} />
 
       <section className="rounded-2xl border border-border bg-card p-5">
-        <h2 className="text-base font-semibold text-foreground">Latest recorded information</h2>
+        <h2 className="text-base font-semibold text-foreground">{tr("Latest recorded information")}</h2>
         <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-5">
           {[
-            ["Name", p.name],
-            ["Phone", p.phone],
-            ["Age", p.age != null ? String(p.age) : "–"],
-            ["Gender", p.gender ?? "–"],
-            ["First booked", formatDateTime(p.created_at)],
+            [tr("Name"), p.name],
+            [tr("Phone"), p.phone],
+            [tr("Age"), p.age != null ? String(p.age) : "–"],
+            [tr("Gender"), p.gender ?? "–"],
+            [tr("First booked"), formatDateTime(p.created_at)],
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-muted-foreground">{label}</dt>
@@ -79,24 +78,22 @@ function PatientProfilePage() {
             </div>
           ))}
         </dl>
-        <p className="mt-4 text-xs text-muted-foreground">
-          Each appointment below keeps the details the patient entered at the time of that booking.
-        </p>
+        <p className="mt-4 text-xs text-muted-foreground">{tr("Each appointment below keeps the details the patient entered at the time of that booking.")}{" "}</p>
       </section>
 
       <section className="mt-6">
-        <h2 className="mb-3 text-base font-semibold text-foreground">Booking history</h2>
+        <h2 className="mb-3 text-base font-semibold text-foreground">{tr("Booking history")}</h2>
         {appointments.isPending ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
         ) : appointments.isError ? (
-          <p className="text-sm text-destructive">Could not load the appointments.</p>
+          <p className="text-sm text-destructive">{tr("Could not load the appointments.")}</p>
         ) : (
-          <AppointmentsTable appointments={appointments.data} emptyText="No appointments yet." />
+          <AppointmentsTable appointments={appointments.data} emptyText={tr("No appointments yet.")} />
         )}
       </section>
 
       <section className="mt-6 rounded-2xl border border-border bg-card p-5">
-        <h2 className="mb-3 text-base font-semibold text-foreground">Medical reports</h2>
+        <h2 className="mb-3 text-base font-semibold text-foreground">{tr("Medical reports")}</h2>
         <ReportsList patientId={id} />
       </section>
     </div>

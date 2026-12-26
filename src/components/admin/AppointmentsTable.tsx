@@ -1,3 +1,4 @@
+import { tr, adminLang } from "@/lib/admin-i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { MoreHorizontal } from "lucide-react";
@@ -34,8 +35,8 @@ export function AppointmentsTable({ appointments, emptyText }: { appointments: A
     onSuccess: (_data, variables) => {
       toast.success(
         variables.status === "cancelled"
-          ? "Appointment cancelled. The time is free again."
-          : `Appointment marked as ${variables.status}`,
+          ? tr("Appointment cancelled. The time is free again.")
+          : (adminLang() === "ar" ? "تم تغيير الحالة" : `Appointment marked as ${variables.status}`),
       );
       void queryClient.invalidateQueries({ queryKey: ["admin"] });
       void queryClient.invalidateQueries({ queryKey: ["availability"] });
@@ -56,16 +57,16 @@ export function AppointmentsTable({ appointments, emptyText }: { appointments: A
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>No.</TableHead>
-              <TableHead>Patient</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Age</TableHead>
-              <TableHead>Gender</TableHead>
-              <TableHead>Branch</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Time</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>{tr("No.")}</TableHead>
+              <TableHead>{tr("Patient")}</TableHead>
+              <TableHead>{tr("Phone")}</TableHead>
+              <TableHead>{tr("Age")}</TableHead>
+              <TableHead>{tr("Gender")}</TableHead>
+              <TableHead>{tr("Branch")}</TableHead>
+              <TableHead>{tr("Date")}</TableHead>
+              <TableHead>{tr("Time")}</TableHead>
+              <TableHead>{tr("Status")}</TableHead>
+              <TableHead className="text-end">{tr("Actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -83,17 +84,15 @@ export function AppointmentsTable({ appointments, emptyText }: { appointments: A
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{appointment.patient_phone}</TableCell>
                 <TableCell>{appointment.patient_age}</TableCell>
-                <TableCell className="capitalize">{appointment.patient_gender}</TableCell>
+                <TableCell>{tr(appointment.patient_gender === "male" ? "Male" : "Female")}</TableCell>
                 <TableCell className="whitespace-nowrap">{branchName(appointment.branch_id)}</TableCell>
-                <TableCell className="whitespace-nowrap">{formatShortDate(appointment.appt_date, "en")}</TableCell>
-                <TableCell className="whitespace-nowrap">{formatTime(appointment.appt_time, "en")}</TableCell>
+                <TableCell className="whitespace-nowrap">{formatShortDate(appointment.appt_date, adminLang())}</TableCell>
+                <TableCell className="whitespace-nowrap">{formatTime(appointment.appt_time, adminLang())}</TableCell>
                 <TableCell>
                   <StatusBadge status={appointment.status} />
                 </TableCell>
-                <TableCell className="text-right whitespace-nowrap">
-                  <Button variant="outline" size="sm" className="me-1" onClick={() => setDialog({ kind: "report", appointment })}>
-                    Add report
-                  </Button>
+                <TableCell className="text-end whitespace-nowrap">
+                  <Button variant="outline" size="sm" className="me-1" onClick={() => setDialog({ kind: "report", appointment })}>{tr("Add report")}{" "}</Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
@@ -108,36 +107,22 @@ export function AppointmentsTable({ appointments, emptyText }: { appointments: A
                       {appointment.status !== "confirmed" && (
                         <DropdownMenuItem
                           onSelect={() => setStatus.mutate({ id: appointment.id, status: "confirmed" })}
-                        >
-                          Mark as confirmed
-                        </DropdownMenuItem>
+                        >{tr("Mark as confirmed")}{" "}</DropdownMenuItem>
                       )}
                       {appointment.status !== "pending" && (
-                        <DropdownMenuItem onSelect={() => setStatus.mutate({ id: appointment.id, status: "pending" })}>
-                          Mark as pending
-                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setStatus.mutate({ id: appointment.id, status: "pending" })}>{tr("Mark as pending")}{" "}</DropdownMenuItem>
                       )}
-                      <DropdownMenuItem onSelect={() => setDialog({ kind: "reschedule", appointment })}>
-                        Postpone to a new time
-                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => setDialog({ kind: "reschedule", appointment })}>{tr("Postpone to a new time")}{" "}</DropdownMenuItem>
                       {appointment.status !== "cancelled" && (
                         <DropdownMenuItem
                           className="text-destructive focus:text-destructive"
                           onSelect={() => setStatus.mutate({ id: appointment.id, status: "cancelled" })}
-                        >
-                          Cancel appointment
-                        </DropdownMenuItem>
+                        >{tr("Cancel appointment")}{" "}</DropdownMenuItem>
                       )}
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem onSelect={() => setDialog({ kind: "report", appointment })}>
-                        Add report
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => setDialog({ kind: "reports", appointment })}>
-                        View previous reports
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => setDialog({ kind: "history", appointment })}>
-                        Change history
-                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => setDialog({ kind: "report", appointment })}>{tr("Add report")}{" "}</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => setDialog({ kind: "reports", appointment })}>{tr("View previous reports")}{" "}</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => setDialog({ kind: "history", appointment })}>{tr("Change history")}{" "}</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>

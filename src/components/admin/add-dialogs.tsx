@@ -1,3 +1,4 @@
+import { tr, adminLang } from "@/lib/admin-i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -21,12 +22,12 @@ function AddDialog({ booking }: { booking: boolean }) {
   const [branchId, setBranchId] = useState("");
   const [date, setDate] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
-  const title = booking ? "Add booking" : "Add patient";
+  const title = booking ? tr("Add booking") : tr("Add patient");
 
   const save = useMutation({
     mutationFn: async () => {
       const result = validatePatient(form);
-      if (!result.ok) throw new Error("Check the name, Egyptian mobile number (11 digits) and age.");
+      if (!result.ok) throw new Error(tr("Check the name, Egyptian mobile number (11 digits) and age."));
       const p = result.value;
       if (booking) {
         const { error } = await supabase.rpc("book_appointment", {
@@ -41,7 +42,7 @@ function AddDialog({ booking }: { booking: boolean }) {
       }
     },
     onSuccess: () => {
-      toast.success(booking ? "Booking added" : "Patient added");
+      toast.success(booking ? tr("Booking added") : tr("Patient added"));
       setForm({ name: "", phone: "", age: "", gender: "male" });
       setDate(null);
       setTime(null);
@@ -66,31 +67,31 @@ function AddDialog({ booking }: { booking: boolean }) {
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        {input("name", "Full name")}
-        {input("phone", "Mobile (01xxxxxxxxx)")}
-        {input("age", "Age")}
-        <select aria-label="Gender" className={FIELD} value={form.gender}
+        {input("name", tr("Full name"))}
+        {input("phone", tr("Mobile (01xxxxxxxxx)"))}
+        {input("age", tr("Age"))}
+        <select aria-label={tr("Gender")} className={FIELD} value={form.gender}
           onChange={(e) => setForm((prev) => ({ ...prev, gender: e.target.value }))}>
-          <option value="male">Male</option>
-          <option value="female">Female</option>
+          <option value="male">{tr("Male")}</option>
+          <option value="female">{tr("Female")}</option>
         </select>
         {booking && (
           <>
-            <select aria-label="Branch" className={FIELD} value={branchId}
+            <select aria-label={tr("Branch")} className={FIELD} value={branchId}
               onChange={(e) => { setBranchId(e.target.value); setDate(null); setTime(null); }}>
-              <option value="">Choose a branch</option>
-              {branches.map((b) => <option key={b.id} value={b.id}>{b.name_en}</option>)}
+              <option value="">{tr("Choose a branch")}</option>
+              {branches.map((b) => <option key={b.id} value={b.id}>{adminLang() === "ar" ? b.name_ar : b.name_en}</option>)}
             </select>
             {branchId && (
-              <SlotPicker branchId={branchId} date={date} time={time} lang="en"
+              <SlotPicker branchId={branchId} date={date} time={time} lang={adminLang()}
                 onDateChange={(next) => { setDate(next); setTime(null); }} onTimeChange={setTime}
-                labels={{ chooseDate: "Choose a day", chooseTime: "Choose a time", noDates: "No available days",
-                  noSlots: "No available times", pickDateFirst: "Pick a day first", loading: "Loading…" }} />
+                labels={{ chooseDate: tr("Choose a day"), chooseTime: tr("Choose a time"), noDates: tr("No available days"),
+                  noSlots: tr("No available times"), pickDateFirst: tr("Pick a day first"), loading: tr("Loading…") }} />
             )}
           </>
         )}
         <Button disabled={save.isPending || (booking && (!date || !time))} onClick={() => save.mutate()}>
-          {save.isPending ? "Saving…" : title}
+          {save.isPending ? tr("Saving…") : title}
         </Button>
       </DialogContent>
     </Dialog>

@@ -96,3 +96,5 @@ export function errorMessage(error: unknown): string {
   }
   return "Something went wrong";
 }
+
+export const WEEKDAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];

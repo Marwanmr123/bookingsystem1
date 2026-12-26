@@ -1,3 +1,4 @@
+import { adminLang, tr } from "@/lib/admin-i18n";
 import { useQuery } from "@tanstack/react-query";
 
 import type { Enums, Tables } from "@/integrations/supabase/types";
@@ -32,7 +33,7 @@ export function useBranches() {
   const { data } = useQuery(branchesQuery);
   const branches = data ?? [];
   const branchName = (id: string | null | undefined) =>
-    id ? (branches.find((branch) => branch.id === id)?.name_en ?? "") : "All branches";
+    id ? (branches.find((branch) => branch.id === id)?.[adminLang() === "ar" ? "name_ar" : "name_en"] ?? "") : tr("All branches");
   return { branches, branchName };
 }
 
@@ -43,9 +44,9 @@ export function cleanSearch(term: string): string {
 
 export function friendlyError(message: string): string {
   if (message.includes("SLOT_UNAVAILABLE") || message.includes("appointments_no_overlap"))
-    return "That time is no longer free. Another appointment is using it.";
+    return tr("That time is no longer free. Another appointment is using it.");
   if (message.includes("SCHEDULE_OVERLAP"))
-    return "These hours overlap with working hours that already exist. The doctor cannot be in two places at once.";
-  if (message.includes("NOT_ALLOWED")) return "Your account does not have access to do this.";
+    return tr("These hours overlap with working hours that already exist. The doctor cannot be in two places at once.");
+  if (message.includes("NOT_ALLOWED")) return tr("Your account does not have access to do this.");
   return message;
 }

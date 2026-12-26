@@ -1,3 +1,4 @@
+import { tr, adminLang } from "@/lib/admin-i18n";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { CalendarCheck, CalendarClock, CalendarX, CheckCircle2, Clock, Users, type LucideIcon } from "lucide-react";
@@ -54,27 +55,25 @@ function OverviewPage() {
 
   const s = stats.data;
   const cards: { label: string; value: number | undefined; icon: LucideIcon; tone: string }[] = [
-    { label: "Appointments today", value: s?.today_total, icon: CalendarCheck, tone: "bg-accent text-primary" },
-    { label: "Upcoming appointments", value: s?.upcoming, icon: Clock, tone: "bg-accent text-primary" },
-    { label: "Total patients", value: s?.total_patients, icon: Users, tone: "bg-accent text-primary" },
-    { label: "Confirmed (all time)", value: s?.confirmed, icon: CheckCircle2, tone: "bg-success-soft text-success" },
-    { label: "Postponed (all time)", value: s?.postponed, icon: CalendarClock, tone: "bg-warning-soft text-warning" },
-    { label: "Cancelled (all time)", value: s?.cancelled, icon: CalendarX, tone: "bg-destructive-soft text-destructive" },
+    { label: tr("Appointments today"), value: s?.today_total, icon: CalendarCheck, tone: "bg-accent text-primary" },
+    { label: tr("Upcoming appointments"), value: s?.upcoming, icon: Clock, tone: "bg-accent text-primary" },
+    { label: tr("Total patients"), value: s?.total_patients, icon: Users, tone: "bg-accent text-primary" },
+    { label: tr("Confirmed (all time)"), value: s?.confirmed, icon: CheckCircle2, tone: "bg-success-soft text-success" },
+    { label: tr("Postponed (all time)"), value: s?.postponed, icon: CalendarClock, tone: "bg-warning-soft text-warning" },
+    { label: tr("Cancelled (all time)"), value: s?.cancelled, icon: CalendarX, tone: "bg-destructive-soft text-destructive" },
   ];
 
   const byDay = (s?.by_day ?? []).map((row) => {
-    const parts = dateParts(row.date, "en");
+    const parts = dateParts(row.date, adminLang());
     return { label: `${parts.weekday} ${parts.day}`, count: row.count };
   });
 
   return (
     <div>
-      <PageHeader title="Overview" description={formatDate(today, "en")} />
+      <PageHeader title={tr("Overview")} description={formatDate(today, adminLang())} />
 
       {stats.isError && (
-        <p className="mb-4 rounded-xl bg-destructive-soft p-4 text-sm text-destructive">
-          Could not load the statistics.
-        </p>
+        <p className="mb-4 rounded-xl bg-destructive-soft p-4 text-sm text-destructive">{tr("Could not load the statistics.")}{" "}</p>
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
@@ -91,8 +90,8 @@ function OverviewPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-border bg-card p-5">
-          <h2 className="text-base font-semibold text-foreground">Next 7 days</h2>
-          <p className="text-sm text-muted-foreground">Booked appointments per day, cancelled ones left out.</p>
+          <h2 className="text-base font-semibold text-foreground">{tr("Next 7 days")}</h2>
+          <p className="text-sm text-muted-foreground">{tr("Booked appointments per day, cancelled ones left out.")}</p>
           <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={byDay}>
@@ -106,8 +105,8 @@ function OverviewPage() {
           </div>
         </section>
         <section className="rounded-2xl border border-border bg-card p-5">
-          <h2 className="text-base font-semibold text-foreground">By branch</h2>
-          <p className="text-sm text-muted-foreground">All booked appointments, cancelled ones left out.</p>
+          <h2 className="text-base font-semibold text-foreground">{tr("By branch")}</h2>
+          <p className="text-sm text-muted-foreground">{tr("All booked appointments, cancelled ones left out.")}</p>
           <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={s?.by_branch ?? []} layout="vertical">
@@ -123,13 +122,13 @@ function OverviewPage() {
       </div>
 
       <section className="mt-6">
-        <h2 className="mb-3 text-base font-semibold text-foreground">Today's appointments</h2>
+        <h2 className="mb-3 text-base font-semibold text-foreground">{tr("Today's appointments")}</h2>
         {todays.isPending ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
         ) : todays.isError ? (
-          <p className="text-sm text-destructive">Could not load today's appointments.</p>
+          <p className="text-sm text-destructive">{tr("Could not load today's appointments.")}</p>
         ) : (
-          <AppointmentsTable appointments={todays.data} emptyText="No appointments today." />
+          <AppointmentsTable appointments={todays.data} emptyText={tr("No appointments today.")} />
         )}
       </section>
     </div>

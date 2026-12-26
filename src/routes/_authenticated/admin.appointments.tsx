@@ -1,3 +1,4 @@
+import { adminLang, tr } from "@/lib/admin-i18n";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -93,21 +94,21 @@ function AppointmentsPage() {
   return (
     <div>
       <PageHeader
-        title="Appointments"
-        description="Today's appointments by default. Change the date, search or filter to find others."
+        title={tr("Appointments")}
+        description={tr("Today's appointments by default. Change the date, search or filter to find others.")}
       >
         <AddBookingButton />
       </PageHeader>
 
       <div className="mb-4 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Label htmlFor="appointment-search">Search</Label>
+          <Label htmlFor="appointment-search">{tr("Search")}</Label>
           <div className="relative mt-1.5">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               id="appointment-search"
-              className="pl-9"
-              placeholder="Booking number, name or phone"
+              className="ps-9"
+              placeholder={tr("Booking number, name or phone")}
               value={term}
               onChange={(event) => {
                 setTerm(event.target.value);
@@ -117,7 +118,7 @@ function AppointmentsPage() {
           </div>
         </div>
         <div>
-          <Label htmlFor="appointment-date">Date</Label>
+          <Label htmlFor="appointment-date">{tr("Date")}</Label>
           <div className="mt-1.5 flex gap-2">
             <Input
               id="appointment-date"
@@ -129,38 +130,36 @@ function AppointmentsPage() {
               variant={allDates ? "default" : "outline"}
               aria-pressed={allDates}
               onClick={() => setParam("date", allDates ? "" : "all")}
-            >
-              All dates
-            </Button>
+            >{tr("All dates")}{" "}</Button>
           </div>
         </div>
         <div>
-          <Label>Branch</Label>
+          <Label>{tr("Branch")}</Label>
           <Select value={branch ?? "all"} onValueChange={(value) => setParam("branch", value === "all" ? "" : value)}>
-            <SelectTrigger className="mt-1.5 w-full" aria-label="Branch filter">
+            <SelectTrigger className="mt-1.5 w-full" aria-label={tr("Branch filter")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All branches</SelectItem>
+              <SelectItem value="all">{tr("All branches")}</SelectItem>
               {branches.map((item) => (
                 <SelectItem key={item.id} value={item.id}>
-                  {item.name_en}
+                  {adminLang() === "ar" ? item.name_ar : item.name_en}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div>
-          <Label>Status</Label>
+          <Label>{tr("Status")}</Label>
           <Select value={status ?? "all"} onValueChange={(value) => setParam("status", value === "all" ? "" : value)}>
-            <SelectTrigger className="mt-1.5 w-full" aria-label="Status filter">
+            <SelectTrigger className="mt-1.5 w-full" aria-label={tr("Status filter")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="all">{tr("All statuses")}</SelectItem>
               {(Object.keys(STATUS_LABELS) as AppointmentStatus[]).map((value) => (
                 <SelectItem key={value} value={value}>
-                  {STATUS_LABELS[value]}
+                  {tr(STATUS_LABELS[value])}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -169,21 +168,17 @@ function AppointmentsPage() {
       </div>
 
       {appointments.isPending ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
       ) : appointments.isError ? (
-        <p className="rounded-xl bg-destructive-soft p-4 text-sm text-destructive">
-          Could not load the appointments.
-        </p>
+        <p className="rounded-xl bg-destructive-soft p-4 text-sm text-destructive">{tr("Could not load the appointments.")}{" "}</p>
       ) : (
         <>
           <AppointmentsTable
             appointments={appointments.data}
-            emptyText={allDates ? "No appointments match." : "No appointments match on this date."}
+            emptyText={allDates ? tr("No appointments match.") : tr("No appointments match on this date.")}
           />
           {appointments.data.length === PAGE_LIMIT && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Showing the first {PAGE_LIMIT} appointments. Narrow the search or pick a date to see the rest.
-            </p>
+            <p className="mt-3 text-sm text-muted-foreground">{tr("Showing the first")}{" "}{PAGE_LIMIT}{" "}{tr("appointments. Narrow the search or pick a date to see the rest.")}{" "}</p>
           )}
         </>
       )}

@@ -1,3 +1,4 @@
+import { tr, adminLang } from "@/lib/admin-i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -31,6 +32,7 @@ import {
   formatShortDate,
   formatTime,
   isoWeekday,
+  WEEKDAYS_AR,
   WEEKDAYS_EN,
   weekdayName,
 } from "@/lib/format";
@@ -158,7 +160,7 @@ function SchedulePage() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Working hours saved. The booking page is updated.");
+      toast.success(tr("Working hours saved. The booking page is updated."));
       setWeeklyDraft(null);
       refresh();
     },
@@ -183,7 +185,7 @@ function SchedulePage() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Saved. The booking page is updated.");
+      toast.success(tr("Saved. The booking page is updated."));
       setExceptionDraft(null);
       refresh();
     },
@@ -196,7 +198,7 @@ function SchedulePage() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Removed. Appointments already booked are kept.");
+      toast.success(tr("Removed. Appointments already booked are kept."));
       refresh();
     },
     onError: (error) => toast.error(friendlyError(errorMessage(error))),
@@ -253,34 +255,30 @@ function SchedulePage() {
   const closedDays = exceptionRows.filter((row) => row.kind === "closed").map((row) => fromIso(row.exception_date));
 
   const describeException = (row: ExceptionRow) =>
-    `${EXCEPTION_LABELS[row.kind]} · ${branchName(row.branch_id)}${
-      row.start_time && row.end_time ? ` · ${formatTime(row.start_time, "en")} – ${formatTime(row.end_time, "en")}` : ""
+    `${tr(EXCEPTION_LABELS[row.kind])} · ${branchName(row.branch_id)}${
+      row.start_time && row.end_time ? ` · ${formatTime(row.start_time, adminLang())} – ${formatTime(row.end_time, adminLang())}` : ""
     }${row.note ? ` · ${row.note}` : ""}`;
 
   return (
     <div>
       <PageHeader
-        title="Schedule"
-        description="Set when the doctor works at each branch. Patients only see times that are open here and not yet booked."
+        title={tr("Schedule")}
+        description={tr("Set when the doctor works at each branch. Patients only see times that are open here and not yet booked.")}
       >
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setWeeklyDraft(newWeekly())}>
-            <Plus />
-            Add working hours
-          </Button>
+            <Plus />{tr("Add working hours")}{" "}</Button>
           <Button variant="outline" onClick={() => setExceptionDraft(newException("closed", selected))}>
-            <Plus />
-            Add holiday or change
-          </Button>
+            <Plus />{tr("Add holiday or change")}{" "}</Button>
         </div>
       </PageHeader>
 
       <Tabs defaultValue="calendar">
         <TabsList>
-          <TabsTrigger value="calendar">Calendar</TabsTrigger>
-          <TabsTrigger value="weekly">Weekly hours</TabsTrigger>
-          <TabsTrigger value="exceptions">Holidays &amp; changes</TabsTrigger>
-          <TabsTrigger value="history">Change history</TabsTrigger>
+          <TabsTrigger value="calendar">{tr("Calendar")}</TabsTrigger>
+          <TabsTrigger value="weekly">{tr("Weekly hours")}</TabsTrigger>
+          <TabsTrigger value="exceptions">{tr("Holidays & changes")}</TabsTrigger>
+          <TabsTrigger value="history">{tr("Change history")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="calendar" className="mt-4">
@@ -300,44 +298,33 @@ function SchedulePage() {
                 }}
                 className="bg-card [--cell-size:2.5rem]"
               />
-              <p className="px-3 pb-2 text-xs text-muted-foreground">
-                Underlined days have bookings. Crossed-out days are closed.
-              </p>
+              <p className="px-3 pb-2 text-xs text-muted-foreground">{tr("Underlined days have bookings. Crossed-out days are closed.")}{" "}</p>
             </div>
 
             <div className="space-y-5 rounded-2xl border border-border bg-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold text-foreground">{formatDate(selected, "en")}</h2>
-                  {dayClosedAll && <p className="text-sm font-semibold text-destructive">Closed for all branches</p>}
+                  <h2 className="text-lg font-semibold text-foreground">{formatDate(selected, adminLang())}</h2>
+                  {dayClosedAll && <p className="text-sm font-semibold text-destructive">{tr("Closed for all branches")}</p>}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={() => setExceptionDraft(newException("closed", selected))}>
-                    Close this day
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => setExceptionDraft(newException("blocked", selected))}>
-                    Block a time
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => setExceptionDraft(newException("extra", selected))}>
-                    Add extra hours
-                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setExceptionDraft(newException("closed", selected))}>{tr("Close this day")}{" "}</Button>
+                  <Button size="sm" variant="outline" onClick={() => setExceptionDraft(newException("blocked", selected))}>{tr("Block a time")}{" "}</Button>
+                  <Button size="sm" variant="outline" onClick={() => setExceptionDraft(newException("extra", selected))}>{tr("Add extra hours")}{" "}</Button>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-sm font-bold text-foreground">Working hours</h3>
+                <h3 className="text-sm font-bold text-foreground">{tr("Working hours")}</h3>
                 {dayWeekly.length === 0 ? (
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    No regular hours on {weekdayName(isoWeekday(selected))}s.
+                  <p className="mt-1 text-sm text-muted-foreground">{tr("No regular hours on")}{" "}{weekdayName(isoWeekday(selected))}s.
                   </p>
                 ) : (
                   <ul className="mt-2 space-y-1.5 text-sm">
                     {dayWeekly.map((row) => (
                       <li key={row.id}>
                         <span className="font-semibold">{branchName(row.branch_id)}</span> ·{" "}
-                        {formatTime(row.start_time, "en")} – {formatTime(row.end_time, "en")} · {row.slot_minutes} min
-                        appointments
-                      </li>
+                        {formatTime(row.start_time, adminLang())} – {formatTime(row.end_time, adminLang())} · {row.slot_minutes}{" "}{tr("min appointments")}{" "}</li>
                     ))}
                   </ul>
                 )}
@@ -345,7 +332,7 @@ function SchedulePage() {
 
               {dayExceptions.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-bold text-foreground">Changes on this day</h3>
+                  <h3 className="text-sm font-bold text-foreground">{tr("Changes on this day")}</h3>
                   <ul className="mt-2 space-y-2 text-sm">
                     {dayExceptions.map((row) => (
                       <li key={row.id} className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2">
@@ -354,7 +341,7 @@ function SchedulePage() {
                           <Button
                             size="icon-sm"
                             variant="ghost"
-                            aria-label="Edit change"
+                            aria-label={tr("Edit change")}
                             onClick={() => setExceptionDraft(editException(row))}
                           >
                             <Pencil />
@@ -362,7 +349,7 @@ function SchedulePage() {
                           <Button
                             size="icon-sm"
                             variant="ghost"
-                            aria-label="Remove change"
+                            aria-label={tr("Remove change")}
                             onClick={() => remove.mutate({ table: "schedule_exceptions", id: row.id })}
                           >
                             <Trash2 />
@@ -375,14 +362,14 @@ function SchedulePage() {
               )}
 
               <div>
-                <h3 className="text-sm font-bold text-foreground">Booked appointments ({dayAppointments.length})</h3>
+                <h3 className="text-sm font-bold text-foreground">{tr("Booked appointments (")}{dayAppointments.length})</h3>
                 {dayAppointments.length === 0 ? (
-                  <p className="mt-1 text-sm text-muted-foreground">Nothing booked on this day.</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{tr("Nothing booked on this day.")}</p>
                 ) : (
                   <ul className="mt-2 divide-y divide-border text-sm">
                     {dayAppointments.map((row) => (
                       <li key={row.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
-                        <span className="w-20 font-semibold">{formatTime(row.appt_time, "en")}</span>
+                        <span className="w-20 font-semibold">{formatTime(row.appt_time, adminLang())}</span>
                         <span className="min-w-0 flex-1">
                           #{row.booking_number} · {row.patient_name}
                         </span>
@@ -400,9 +387,7 @@ function SchedulePage() {
         <TabsContent value="weekly" className="mt-4">
           <div className="rounded-2xl border border-border bg-card p-5">
             {weeklyRows.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No working hours yet. Patients cannot book until you add some.
-              </p>
+              <p className="text-sm text-muted-foreground">{tr("No working hours yet. Patients cannot book until you add some.")}{" "}</p>
             ) : (
               <ul className="divide-y divide-border">
                 {weeklyRows.map((row) => (
@@ -412,9 +397,7 @@ function SchedulePage() {
                         {weekdayName(row.weekday)} · {branchName(row.branch_id)}
                       </p>
                       <p className="text-muted-foreground">
-                        {formatTime(row.start_time, "en")} – {formatTime(row.end_time, "en")} · {row.slot_minutes}{" "}
-                        minutes per patient
-                      </p>
+                        {formatTime(row.start_time, adminLang())} – {formatTime(row.end_time, adminLang())} · {row.slot_minutes}{" "}{tr("minutes per patient")}{" "}</p>
                     </div>
                     <div className="flex gap-1">
                       <Button
@@ -444,22 +427,20 @@ function SchedulePage() {
         <TabsContent value="exceptions" className="mt-4">
           <div className="rounded-2xl border border-border bg-card p-5">
             {exceptionRows.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No holidays, closed days, blocked times or extra hours yet.
-              </p>
+              <p className="text-sm text-muted-foreground">{tr("No holidays, closed days, blocked times or extra hours yet.")}{" "}</p>
             ) : (
               <ul className="divide-y divide-border">
                 {exceptionRows.map((row) => (
                   <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
                     <div className="min-w-0 text-sm">
-                      <p className="font-semibold text-foreground">{formatShortDate(row.exception_date, "en")}</p>
+                      <p className="font-semibold text-foreground">{formatShortDate(row.exception_date, adminLang())}</p>
                       <p className="text-muted-foreground">{describeException(row)}</p>
                     </div>
                     <div className="flex gap-1">
                       <Button
                         size="icon-sm"
                         variant="ghost"
-                        aria-label="Edit change"
+                        aria-label={tr("Edit change")}
                         onClick={() => setExceptionDraft(editException(row))}
                       >
                         <Pencil />
@@ -467,7 +448,7 @@ function SchedulePage() {
                       <Button
                         size="icon-sm"
                         variant="ghost"
-                        aria-label="Remove change"
+                        aria-label={tr("Remove change")}
                         onClick={() => remove.mutate({ table: "schedule_exceptions", id: row.id })}
                       >
                         <Trash2 />
@@ -483,13 +464,13 @@ function SchedulePage() {
         <TabsContent value="history" className="mt-4">
           <div className="rounded-2xl border border-border bg-card p-5">
             {(history.data ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground">No schedule changes recorded yet.</p>
+              <p className="text-sm text-muted-foreground">{tr("No schedule changes recorded yet.")}</p>
             ) : (
               <ul className="divide-y divide-border text-sm">
                 {(history.data ?? []).map((row) => (
                   <li key={row.id} className="py-2.5">
                     <span className="font-semibold text-foreground">
-                      {row.action === "INSERT" ? "Added" : row.action === "UPDATE" ? "Edited" : "Removed"}{" "}
+                      {row.action === "INSERT" ? tr("Added") : row.action === "UPDATE" ? tr("Edited") : tr("Removed")}{" "}
                       {row.table_name === "weekly_schedule" ? "weekly working hours" : "a holiday or one-day change"}
                     </span>
                     <span className="text-muted-foreground"> · {formatDateTime(row.changed_at)}</span>
@@ -505,20 +486,18 @@ function SchedulePage() {
         <Dialog open onOpenChange={(open) => !open && setWeeklyDraft(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{weeklyDraft.id ? "Edit working hours" : "Add working hours"}</DialogTitle>
-              <DialogDescription>
-                These hours repeat every week. Two branches cannot overlap on the same day.
-              </DialogDescription>
+              <DialogTitle>{weeklyDraft.id ? tr("Edit working hours") : tr("Add working hours")}</DialogTitle>
+              <DialogDescription>{tr("These hours repeat every week. Two branches cannot overlap on the same day.")}{" "}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label>Day of the week</Label>
+                <Label>{tr("Day of the week")}</Label>
                 <Select value={weeklyDraft.weekday} onValueChange={(value) => setWeeklyDraft({ ...weeklyDraft, weekday: value })}>
-                  <SelectTrigger className="mt-1.5 w-full" aria-label="Day of the week">
+                  <SelectTrigger className="mt-1.5 w-full" aria-label={tr("Day of the week")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {WEEKDAYS_EN.map((name, index) => (
+                    {(adminLang() === "ar" ? WEEKDAYS_AR : WEEKDAYS_EN).map((name, index) => (
                       <SelectItem key={name} value={String(index)}>
                         {name}
                       </SelectItem>
@@ -527,22 +506,22 @@ function SchedulePage() {
                 </Select>
               </div>
               <div>
-                <Label>Branch</Label>
+                <Label>{tr("Branch")}</Label>
                 <Select value={weeklyDraft.branchId} onValueChange={(value) => setWeeklyDraft({ ...weeklyDraft, branchId: value })}>
-                  <SelectTrigger className="mt-1.5 w-full" aria-label="Branch">
+                  <SelectTrigger className="mt-1.5 w-full" aria-label={tr("Branch")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {branches.map((branch) => (
                       <SelectItem key={branch.id} value={branch.id}>
-                        {branch.name_en}
+                        {adminLang() === "ar" ? branch.name_ar : branch.name_en}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label htmlFor="weekly-start">Start time</Label>
+                <Label htmlFor="weekly-start">{tr("Start time")}</Label>
                 <Input
                   id="weekly-start"
                   type="time"
@@ -552,7 +531,7 @@ function SchedulePage() {
                 />
               </div>
               <div>
-                <Label htmlFor="weekly-end">End time</Label>
+                <Label htmlFor="weekly-end">{tr("End time")}</Label>
                 <Input
                   id="weekly-end"
                   type="time"
@@ -562,7 +541,7 @@ function SchedulePage() {
                 />
               </div>
               <div>
-                <Label htmlFor="weekly-slot">Minutes per appointment</Label>
+                <Label htmlFor="weekly-slot">{tr("Minutes per appointment")}</Label>
                 <Input
                   id="weekly-slot"
                   type="number"
@@ -576,9 +555,7 @@ function SchedulePage() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setWeeklyDraft(null)}>
-                Cancel
-              </Button>
+              <Button variant="outline" onClick={() => setWeeklyDraft(null)}>{tr("Cancel")}{" "}</Button>
               <Button
                 disabled={
                   saveWeekly.isPending ||
@@ -590,7 +567,7 @@ function SchedulePage() {
                 }
                 onClick={() => saveWeekly.mutate(weeklyDraft)}
               >
-                {saveWeekly.isPending ? "Saving…" : "Save hours"}
+                {saveWeekly.isPending ? tr("Saving…") : tr("Save hours")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -601,15 +578,12 @@ function SchedulePage() {
         <Dialog open onOpenChange={(open) => !open && setExceptionDraft(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{exceptionDraft.id ? "Edit holiday or change" : "Add holiday or change"}</DialogTitle>
-              <DialogDescription>
-                Applies to one date only. Appointments already booked are never removed; cancel or postpone them
-                from the Appointments page.
-              </DialogDescription>
+              <DialogTitle>{exceptionDraft.id ? tr("Edit holiday or change") : tr("Add holiday or change")}</DialogTitle>
+              <DialogDescription>{tr("Applies to one date only. Appointments already booked are never removed; cancel or postpone them from the Appointments page.")}{" "}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label>Type</Label>
+                <Label>{tr("Type")}</Label>
                 <Select
                   value={exceptionDraft.kind}
                   onValueChange={(value) => {
@@ -622,20 +596,20 @@ function SchedulePage() {
                     });
                   }}
                 >
-                  <SelectTrigger className="mt-1.5 w-full" aria-label="Type">
+                  <SelectTrigger className="mt-1.5 w-full" aria-label={tr("Type")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {(Object.keys(EXCEPTION_LABELS) as ExceptionKind[]).map((kind) => (
                       <SelectItem key={kind} value={kind}>
-                        {EXCEPTION_LABELS[kind]}
+                        {tr(EXCEPTION_LABELS[kind])}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label htmlFor="exception-date">Date</Label>
+                <Label htmlFor="exception-date">{tr("Date")}</Label>
                 <Input
                   id="exception-date"
                   type="date"
@@ -645,16 +619,16 @@ function SchedulePage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <Label>Branch</Label>
+                <Label>{tr("Branch")}</Label>
                 <Select value={exceptionDraft.branchId} onValueChange={(value) => setExceptionDraft({ ...exceptionDraft, branchId: value })}>
-                  <SelectTrigger className="mt-1.5 w-full" aria-label="Branch">
+                  <SelectTrigger className="mt-1.5 w-full" aria-label={tr("Branch")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {exceptionDraft.kind !== "extra" && <SelectItem value="all">All branches</SelectItem>}
+                    {exceptionDraft.kind !== "extra" && <SelectItem value="all">{tr("All branches")}</SelectItem>}
                     {branches.map((branch) => (
                       <SelectItem key={branch.id} value={branch.id}>
-                        {branch.name_en}
+                        {adminLang() === "ar" ? branch.name_ar : branch.name_en}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -663,7 +637,7 @@ function SchedulePage() {
               {exceptionDraft.kind !== "closed" && (
                 <>
                   <div>
-                    <Label htmlFor="exception-start">From</Label>
+                    <Label htmlFor="exception-start">{tr("From")}</Label>
                     <Input
                       id="exception-start"
                       type="time"
@@ -673,7 +647,7 @@ function SchedulePage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="exception-end">To</Label>
+                    <Label htmlFor="exception-end">{tr("To")}</Label>
                     <Input
                       id="exception-end"
                       type="time"
@@ -686,7 +660,7 @@ function SchedulePage() {
               )}
               {exceptionDraft.kind === "extra" && (
                 <div>
-                  <Label htmlFor="exception-slot">Minutes per appointment</Label>
+                  <Label htmlFor="exception-slot">{tr("Minutes per appointment")}</Label>
                   <Input
                     id="exception-slot"
                     type="number"
@@ -700,7 +674,7 @@ function SchedulePage() {
                 </div>
               )}
               <div className="sm:col-span-2">
-                <Label htmlFor="exception-note">Note (optional)</Label>
+                <Label htmlFor="exception-note">{tr("Note (optional)")}</Label>
                 <Input
                   id="exception-note"
                   className="mt-1.5"
@@ -711,9 +685,7 @@ function SchedulePage() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setExceptionDraft(null)}>
-                Cancel
-              </Button>
+              <Button variant="outline" onClick={() => setExceptionDraft(null)}>{tr("Cancel")}{" "}</Button>
               <Button
                 disabled={
                   saveException.isPending ||
@@ -724,7 +696,7 @@ function SchedulePage() {
                 }
                 onClick={() => saveException.mutate(exceptionDraft)}
               >
-                {saveException.isPending ? "Saving…" : "Save"}
+                {saveException.isPending ? tr("Saving…") : tr("Save")}
               </Button>
             </DialogFooter>
           </DialogContent>

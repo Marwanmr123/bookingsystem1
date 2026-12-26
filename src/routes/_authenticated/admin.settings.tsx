@@ -1,3 +1,4 @@
+import { adminLang, tr } from "@/lib/admin-i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -47,28 +48,28 @@ function SettingsPage() {
   return (
     <div>
       <PageHeader
-        title="Settings"
-        description="Everything patients see on the website. Changes appear on the site as soon as you save."
+        title={tr("Settings")}
+        description={tr("Everything patients see on the website. Changes appear on the site as soon as you save.")}
       />
       <Tabs defaultValue="doctor">
         <TabsList>
-          <TabsTrigger value="doctor">Doctor</TabsTrigger>
-          <TabsTrigger value="contact">Contact</TabsTrigger>
-          <TabsTrigger value="services">Services</TabsTrigger>
-          <TabsTrigger value="branches">Branches</TabsTrigger>
+          <TabsTrigger value="doctor">{tr("Doctor")}</TabsTrigger>
+          <TabsTrigger value="contact">{tr("Contact")}</TabsTrigger>
+          <TabsTrigger value="services">{tr("Services")}</TabsTrigger>
+          <TabsTrigger value="branches">{tr("Branches")}</TabsTrigger>
         </TabsList>
         <TabsContent value="doctor" className="mt-4">
           {settings.data ? (
             <DoctorForm key={settings.data.updated_at} settings={settings.data} />
           ) : (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
           )}
         </TabsContent>
         <TabsContent value="contact" className="mt-4">
           {settings.data ? (
             <ContactForm key={settings.data.updated_at} settings={settings.data} />
           ) : (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
           )}
         </TabsContent>
         <TabsContent value="services" className="mt-4">
@@ -96,7 +97,7 @@ function useSettingsSave() {
         .eq("id", true);
       if (error) throw error;
     },
-    onSuccess: () => saved("Saved. The website is updated."),
+    onSuccess: () => saved(tr("Saved. The website is updated.")),
     onError: (error) => toast.error(friendlyError(errorMessage(error))),
   });
 }
@@ -134,40 +135,40 @@ function DoctorForm({ settings }: { settings: SiteSettings }) {
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Doctor's name (English)" htmlFor="doctor-name-en">
+        <Field label={tr("Doctor's name (English)")} htmlFor="doctor-name-en">
           <Input id="doctor-name-en" value={form.doctor_name_en} onChange={set("doctor_name_en")} />
         </Field>
-        <Field label="Doctor's name (Arabic)" htmlFor="doctor-name-ar">
+        <Field label={tr("Doctor's name (Arabic)")} htmlFor="doctor-name-ar">
           <Input id="doctor-name-ar" dir="rtl" value={form.doctor_name_ar} onChange={set("doctor_name_ar")} />
         </Field>
-        <Field label="Specialty (English)" htmlFor="specialty-en">
+        <Field label={tr("Specialty (English)")} htmlFor="specialty-en">
           <Input id="specialty-en" value={form.specialty_en} onChange={set("specialty_en")} />
         </Field>
-        <Field label="Specialty (Arabic)" htmlFor="specialty-ar">
+        <Field label={tr("Specialty (Arabic)")} htmlFor="specialty-ar">
           <Input id="specialty-ar" dir="rtl" value={form.specialty_ar} onChange={set("specialty_ar")} />
         </Field>
-        <Field label="Short introduction (English)" htmlFor="intro-en">
+        <Field label={tr("Short introduction (English)")} htmlFor="intro-en">
           <Textarea id="intro-en" value={form.intro_en} onChange={set("intro_en")} />
         </Field>
-        <Field label="Short introduction (Arabic)" htmlFor="intro-ar">
+        <Field label={tr("Short introduction (Arabic)")} htmlFor="intro-ar">
           <Textarea id="intro-ar" dir="rtl" value={form.intro_ar} onChange={set("intro_ar")} />
         </Field>
-        <Field label="Biography (English)" htmlFor="bio-en">
+        <Field label={tr("Biography (English)")} htmlFor="bio-en">
           <Textarea id="bio-en" className="min-h-32" value={form.bio_en} onChange={set("bio_en")} />
         </Field>
-        <Field label="Biography (Arabic)" htmlFor="bio-ar">
+        <Field label={tr("Biography (Arabic)")} htmlFor="bio-ar">
           <Textarea id="bio-ar" dir="rtl" className="min-h-32" value={form.bio_ar} onChange={set("bio_ar")} />
         </Field>
-        <Field label="Qualifications (English, one per line)" htmlFor="qualifications-en">
+        <Field label={tr("Qualifications (English, one per line)")} htmlFor="qualifications-en">
           <Textarea id="qualifications-en" className="min-h-28" value={form.qualifications_en} onChange={set("qualifications_en")} />
         </Field>
-        <Field label="Qualifications (Arabic, one per line)" htmlFor="qualifications-ar">
+        <Field label={tr("Qualifications (Arabic, one per line)")} htmlFor="qualifications-ar">
           <Textarea id="qualifications-ar" dir="rtl" className="min-h-28" value={form.qualifications_ar} onChange={set("qualifications_ar")} />
         </Field>
-        <Field label="Years of experience" htmlFor="years-experience">
+        <Field label={tr("Years of experience")} htmlFor="years-experience">
           <Input id="years-experience" type="number" min={0} max={80} value={form.years_experience} onChange={set("years_experience")} />
         </Field>
-        <Field label="Profile photo (link to an image)" htmlFor="profile-image">
+        <Field label={tr("Profile photo (link to an image)")} htmlFor="profile-image">
           <Input
             id="profile-image"
             type="url"
@@ -178,7 +179,7 @@ function DoctorForm({ settings }: { settings: SiteSettings }) {
         </Field>
       </div>
       <Button type="submit" className="mt-5" disabled={save.isPending}>
-        {save.isPending ? "Saving…" : "Save doctor details"}
+        {save.isPending ? tr("Saving…") : tr("Save doctor details")}
       </Button>
     </form>
   );
@@ -209,24 +210,22 @@ function ContactForm({ settings }: { settings: SiteSettings }) {
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Clinic phone number" htmlFor="clinic-phone">
+        <Field label={tr("Clinic phone number")} htmlFor="clinic-phone">
           <Input id="clinic-phone" type="tel" value={form.phone} onChange={set("phone")} />
         </Field>
-        <Field label="WhatsApp number" htmlFor="clinic-whatsapp">
+        <Field label={tr("WhatsApp number")} htmlFor="clinic-whatsapp">
           <Input id="clinic-whatsapp" type="tel" placeholder="e.g. 01xxxxxxxxx" value={form.whatsapp} onChange={set("whatsapp")} />
         </Field>
-        <Field label="Facebook page link" htmlFor="clinic-facebook">
+        <Field label={tr("Facebook page link")} htmlFor="clinic-facebook">
           <Input id="clinic-facebook" type="url" value={form.facebook_url} onChange={set("facebook_url")} />
         </Field>
-        <Field label="Instagram link" htmlFor="clinic-instagram">
+        <Field label={tr("Instagram link")} htmlFor="clinic-instagram">
           <Input id="clinic-instagram" type="url" value={form.instagram_url} onChange={set("instagram_url")} />
         </Field>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
-        The floating WhatsApp button appears on the website once a WhatsApp number is saved.
-      </p>
+      <p className="mt-3 text-xs text-muted-foreground">{tr("The floating WhatsApp button appears on the website once a WhatsApp number is saved.")}{" "}</p>
       <Button type="submit" className="mt-5" disabled={save.isPending}>
-        {save.isPending ? "Saving…" : "Save contact details"}
+        {save.isPending ? tr("Saving…") : tr("Save contact details")}
       </Button>
     </form>
   );
@@ -256,7 +255,7 @@ function ServicesEditor({ services }: { services: Service[] }) {
     },
     onSuccess: () => {
       setDraft(null);
-      saved("Service saved. The website is updated.");
+      saved(tr("Service saved. The website is updated."));
     },
     onError: (error) => toast.error(friendlyError(errorMessage(error))),
   });
@@ -266,7 +265,7 @@ function ServicesEditor({ services }: { services: Service[] }) {
       const { error } = await supabase.from("services").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => saved("Service removed"),
+    onSuccess: () => saved(tr("Service removed")),
     onError: (error) => toast.error(friendlyError(errorMessage(error))),
   });
 
@@ -288,12 +287,10 @@ function ServicesEditor({ services }: { services: Service[] }) {
             })
           }
         >
-          <Plus />
-          Add service
-        </Button>
+          <Plus />{tr("Add service")}{" "}</Button>
       </div>
       {services.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No services yet.</p>
+        <p className="text-sm text-muted-foreground">{tr("No services yet.")}</p>
       ) : (
         <ul className="divide-y divide-border">
           {services.map((service) => {
@@ -347,25 +344,25 @@ function ServicesEditor({ services }: { services: Service[] }) {
         <Dialog open onOpenChange={(open) => !open && setDraft(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{draft.id ? "Edit service" : "Add service"}</DialogTitle>
+              <DialogTitle>{draft.id ? tr("Edit service") : tr("Add service")}</DialogTitle>
             </DialogHeader>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Name (English)" htmlFor="service-name-en">
+              <Field label={tr("Name (English)")} htmlFor="service-name-en">
                 <Input id="service-name-en" value={draft.name_en} onChange={(event) => setDraft({ ...draft, name_en: event.target.value })} />
               </Field>
-              <Field label="Name (Arabic)" htmlFor="service-name-ar">
+              <Field label={tr("Name (Arabic)")} htmlFor="service-name-ar">
                 <Input id="service-name-ar" dir="rtl" value={draft.name_ar} onChange={(event) => setDraft({ ...draft, name_ar: event.target.value })} />
               </Field>
-              <Field label="Description (English)" htmlFor="service-description-en">
+              <Field label={tr("Description (English)")} htmlFor="service-description-en">
                 <Textarea id="service-description-en" value={draft.description_en} onChange={(event) => setDraft({ ...draft, description_en: event.target.value })} />
               </Field>
-              <Field label="Description (Arabic)" htmlFor="service-description-ar">
+              <Field label={tr("Description (Arabic)")} htmlFor="service-description-ar">
                 <Textarea id="service-description-ar" dir="rtl" value={draft.description_ar} onChange={(event) => setDraft({ ...draft, description_ar: event.target.value })} />
               </Field>
               <div>
-                <Label>Icon</Label>
+                <Label>{tr("Icon")}</Label>
                 <Select value={draft.icon} onValueChange={(value) => setDraft({ ...draft, icon: value })}>
-                  <SelectTrigger className="mt-1.5 w-full" aria-label="Icon">
+                  <SelectTrigger className="mt-1.5 w-full" aria-label={tr("Icon")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -383,7 +380,7 @@ function ServicesEditor({ services }: { services: Service[] }) {
                   </SelectContent>
                 </Select>
               </div>
-              <Field label="Position in the list" htmlFor="service-order">
+              <Field label={tr("Position in the list")} htmlFor="service-order">
                 <Input
                   id="service-order"
                   type="number"
@@ -393,14 +390,12 @@ function ServicesEditor({ services }: { services: Service[] }) {
               </Field>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDraft(null)}>
-                Cancel
-              </Button>
+              <Button variant="outline" onClick={() => setDraft(null)}>{tr("Cancel")}{" "}</Button>
               <Button
                 disabled={save.isPending || !draft.name_en.trim() || !draft.name_ar.trim()}
                 onClick={() => save.mutate(draft)}
               >
-                {save.isPending ? "Saving…" : "Save service"}
+                {save.isPending ? tr("Saving…") : tr("Save service")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -433,7 +428,7 @@ function BranchForm({ branch }: { branch: Branch }) {
         .eq("id", branch.id);
       if (error) throw error;
     },
-    onSuccess: () => saved("Branch saved. The website is updated."),
+    onSuccess: () => saved(tr("Branch saved. The website is updated.")),
     onError: (error) => toast.error(friendlyError(errorMessage(error))),
   });
 
@@ -445,27 +440,27 @@ function BranchForm({ branch }: { branch: Branch }) {
         save.mutate();
       }}
     >
-      <h2 className="text-base font-semibold text-foreground">{branch.name_en}</h2>
+      <h2 className="text-base font-semibold text-foreground">{adminLang() === "ar" ? branch.name_ar : branch.name_en}</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <Field label="Branch name (English)" htmlFor={idFor("name-en")}>
+        <Field label={tr("Branch name (English)")} htmlFor={idFor("name-en")}>
           <Input id={idFor("name-en")} required value={form.name_en} onChange={set("name_en")} />
         </Field>
-        <Field label="Branch name (Arabic)" htmlFor={idFor("name-ar")}>
+        <Field label={tr("Branch name (Arabic)")} htmlFor={idFor("name-ar")}>
           <Input id={idFor("name-ar")} required dir="rtl" value={form.name_ar} onChange={set("name_ar")} />
         </Field>
-        <Field label="Full address (English)" htmlFor={idFor("address-en")}>
+        <Field label={tr("Full address (English)")} htmlFor={idFor("address-en")}>
           <Textarea id={idFor("address-en")} value={form.address_en} onChange={set("address_en")} />
         </Field>
-        <Field label="Full address (Arabic)" htmlFor={idFor("address-ar")}>
+        <Field label={tr("Full address (Arabic)")} htmlFor={idFor("address-ar")}>
           <Textarea id={idFor("address-ar")} dir="rtl" value={form.address_ar} onChange={set("address_ar")} />
         </Field>
-        <Field label="Google Maps link" htmlFor={idFor("maps")}>
+        <Field label={tr("Google Maps link")} htmlFor={idFor("maps")}>
           <Input id={idFor("maps")} type="url" value={form.maps_url} onChange={set("maps_url")} />
         </Field>
-        <Field label="Branch phone (optional)" htmlFor={idFor("phone")}>
+        <Field label={tr("Branch phone (optional)")} htmlFor={idFor("phone")}>
           <Input id={idFor("phone")} type="tel" value={form.phone} onChange={set("phone")} />
         </Field>
-        <Field label="Branch photo (max 5 MB)" htmlFor={idFor("image")} wide>
+        <Field label={tr("Branch photo (max 5 MB)")} htmlFor={idFor("image")} wide>
           <Input id={idFor("image")} type="file" accept="image/jpeg,image/png,image/webp"
             onChange={async (event) => {
               const file = event.target.files?.[0];
@@ -475,13 +470,13 @@ function BranchForm({ branch }: { branch: Branch }) {
               if (error) return void toast.error(error.message);
               const url = supabase.storage.from("branch-images").getPublicUrl(path).data.publicUrl;
               setForm((prev) => ({ ...prev, image_url: url }));
-              toast.success("Photo uploaded. Press Save branch.");
+              toast.success(tr("Photo uploaded. Press Save branch."));
             }} />
           {form.image_url && <img src={form.image_url} alt="" className="mt-2 h-24 rounded-lg object-cover" />}
         </Field>
       </div>
       <Button type="submit" className="mt-5" disabled={save.isPending}>
-        {save.isPending ? "Saving…" : "Save branch"}
+        {save.isPending ? tr("Saving…") : tr("Save branch")}
       </Button>
     </form>
   );

@@ -1,3 +1,4 @@
+import { tr, adminLang } from "@/lib/admin-i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -42,7 +43,7 @@ export function AddReportDialog({ appointment, open, onOpenChange }: DialogProps
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Report saved");
+      toast.success(tr("Report saved"));
       setContent("");
       setFile(null);
       void queryClient.invalidateQueries({ queryKey: ["admin"] });
@@ -55,15 +56,15 @@ export function AddReportDialog({ appointment, open, onOpenChange }: DialogProps
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add medical report</DialogTitle>
+          <DialogTitle>{tr("Add medical report")}</DialogTitle>
           <DialogDescription>
-            {appointment.patient_name} · booking #{appointment.booking_number} ·{" "}
-            {formatShortDate(appointment.appt_date, "en")}
+            {appointment.patient_name}{" "}{tr("· booking #")}{appointment.booking_number} ·{" "}
+            {formatShortDate(appointment.appt_date, adminLang())}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label htmlFor="report-date">Report date</Label>
+            <Label htmlFor="report-date">{tr("Report date")}</Label>
             <Input
               id="report-date"
               type="date"
@@ -73,12 +74,12 @@ export function AddReportDialog({ appointment, open, onOpenChange }: DialogProps
             />
           </div>
           <div>
-            <Label htmlFor="report-image">Report image (max 5 MB)</Label>
+            <Label htmlFor="report-image">{tr("Report image (max 5 MB)")}</Label>
             <Input id="report-image" type="file" accept="image/jpeg,image/png,image/webp" className="mt-1.5"
               onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
           </div>
           <div>
-            <Label htmlFor="report-content">Note (optional)</Label>
+            <Label htmlFor="report-content">{tr("Note (optional)")}</Label>
             <Textarea
               id="report-content"
               className="mt-1.5 min-h-20"
@@ -89,11 +90,9 @@ export function AddReportDialog({ appointment, open, onOpenChange }: DialogProps
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("Cancel")}{" "}</Button>
           <Button disabled={!file || !reportDate || save.isPending} onClick={() => save.mutate()}>
-            {save.isPending ? "Saving…" : "Save report"}
+            {save.isPending ? tr("Saving…") : tr("Save report")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -122,20 +121,19 @@ export function ReportsList({ patientId }: { patientId: string }) {
     },
   });
 
-  if (reports.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
-  if (reports.isError) return <p className="text-sm text-destructive">Could not load the reports.</p>;
+  if (reports.isPending) return <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>;
+  if (reports.isError) return <p className="text-sm text-destructive">{tr("Could not load the reports.")}</p>;
   if (reports.data.length === 0)
-    return <p className="text-sm text-muted-foreground">No medical reports for this patient yet.</p>;
+    return <p className="text-sm text-muted-foreground">{tr("No medical reports for this patient yet.")}</p>;
 
   return (
     <ul className="space-y-3">
       {reports.data.map((report) => (
         <li key={report.id} className="rounded-xl border border-border bg-background p-4">
           <p className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
-            <span>{formatShortDate(report.report_date, "en")}</span>
-            <span>
-              Booking #{report.appointments.booking_number} ·{" "}
-              {formatShortDate(report.appointments.appt_date, "en")}
+            <span>{formatShortDate(report.report_date, adminLang())}</span>
+            <span>{tr("Booking #")}{report.appointments.booking_number} ·{" "}
+              {formatShortDate(report.appointments.appt_date, adminLang())}
             </span>
           </p>
           <p className="mt-2 text-sm whitespace-pre-wrap text-foreground">{report.content}</p>
@@ -145,7 +143,7 @@ export function ReportsList({ patientId }: { patientId: string }) {
             </a>
           )}
           {report.created_by_name && (
-            <p className="mt-2 text-xs text-muted-foreground">Written by {report.created_by_name}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{tr("Written by")}{" "}{report.created_by_name}</p>
           )}
         </li>
       ))}
@@ -163,8 +161,8 @@ export function ReportsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Medical reports</DialogTitle>
-          <DialogDescription>All reports for {patientName}, newest first.</DialogDescription>
+          <DialogTitle>{tr("Medical reports")}</DialogTitle>
+          <DialogDescription>{tr("All reports for")}{" "}{patientName}{tr(", newest first.")}</DialogDescription>
         </DialogHeader>
         <ReportsList patientId={patientId} />
       </DialogContent>
@@ -191,7 +189,7 @@ export function RescheduleDialog({ appointment, open, onOpenChange }: DialogProp
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Appointment postponed to the new time");
+      toast.success(tr("Appointment postponed to the new time"));
       void queryClient.invalidateQueries({ queryKey: ["admin"] });
       void queryClient.invalidateQueries({ queryKey: ["availability"] });
       onOpenChange(false);
@@ -206,15 +204,13 @@ export function RescheduleDialog({ appointment, open, onOpenChange }: DialogProp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Postpone appointment</DialogTitle>
+          <DialogTitle>{tr("Postpone appointment")}</DialogTitle>
           <DialogDescription>
-            {appointment.patient_name} · booking #{appointment.booking_number} · currently{" "}
-            {formatShortDate(appointment.appt_date, "en")} at {formatTime(appointment.appt_time, "en")}. The old
-            time becomes free again.
-          </DialogDescription>
+            {appointment.patient_name}{" "}{tr("· booking #")}{appointment.booking_number}{" "}{tr("· currently")}{" "}
+            {formatShortDate(appointment.appt_date, adminLang())}{" "}{tr("at")}{" "}{formatTime(appointment.appt_time, adminLang())}{tr(". The old time becomes free again.")}{" "}</DialogDescription>
         </DialogHeader>
         <div>
-          <Label>Branch</Label>
+          <Label>{tr("Branch")}</Label>
           <Select
             value={branchId}
             onValueChange={(value) => {
@@ -223,13 +219,13 @@ export function RescheduleDialog({ appointment, open, onOpenChange }: DialogProp
               setTime(null);
             }}
           >
-            <SelectTrigger className="mt-1.5 w-full" aria-label="Branch">
+            <SelectTrigger className="mt-1.5 w-full" aria-label={tr("Branch")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {branches.map((branch) => (
                 <SelectItem key={branch.id} value={branch.id}>
-                  {branch.name_en}
+                  {adminLang() === "ar" ? branch.name_ar : branch.name_en}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -244,22 +240,20 @@ export function RescheduleDialog({ appointment, open, onOpenChange }: DialogProp
             setTime(null);
           }}
           onTimeChange={setTime}
-          lang="en"
+          lang={adminLang()}
           labels={{
-            chooseDate: "New date",
-            chooseTime: "New time",
-            noDates: "No free days at this branch in the coming weeks.",
-            noSlots: "No free times on this day.",
-            pickDateFirst: "Choose a date to see the free times.",
-            loading: "Loading…",
+            chooseDate: tr("New date"),
+            chooseTime: tr("New time"),
+            noDates: tr("No free days at this branch in the coming weeks."),
+            noSlots: tr("No free times on this day."),
+            pickDateFirst: tr("Choose a date to see the free times."),
+            loading: tr("Loading…"),
           }}
         />
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("Cancel")}{" "}</Button>
           <Button disabled={!date || !time || save.isPending} onClick={() => save.mutate()}>
-            {save.isPending ? "Saving…" : "Move appointment"}
+            {save.isPending ? tr("Saving…") : tr("Move appointment")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -295,36 +289,34 @@ export function HistoryDialog({ appointment, open, onOpenChange }: DialogProps &
     const after = asRecord(newData);
     if (action === "INSERT")
       return [
-        `Booked for ${formatShortDate(String(after["appt_date"]), "en")} at ${formatTime(String(after["appt_time"]), "en")} — ${branchName(String(after["branch_id"]))}`,
+        `Booked for ${formatShortDate(String(after["appt_date"]), adminLang())} at ${formatTime(String(after["appt_time"]), adminLang())} — ${branchName(String(after["branch_id"]))}`,
       ];
     const lines: string[] = [];
     if (before["status"] !== after["status"]) {
-      const from = STATUS_LABELS[before["status"] as AppointmentStatus] ?? String(before["status"]);
-      const to = STATUS_LABELS[after["status"] as AppointmentStatus] ?? String(after["status"]);
+      const from = tr(STATUS_LABELS[before["status"] as AppointmentStatus]) ?? String(before["status"]);
+      const to = tr(STATUS_LABELS[after["status"] as AppointmentStatus]) ?? String(after["status"]);
       lines.push(`Status: ${from} → ${to}`);
     }
     if (before["appt_date"] !== after["appt_date"] || before["appt_time"] !== after["appt_time"])
       lines.push(
-        `Time: ${formatShortDate(String(before["appt_date"]), "en")} ${formatTime(String(before["appt_time"]), "en")} → ${formatShortDate(String(after["appt_date"]), "en")} ${formatTime(String(after["appt_time"]), "en")}`,
+        `Time: ${formatShortDate(String(before["appt_date"]), adminLang())} ${formatTime(String(before["appt_time"]), adminLang())} → ${formatShortDate(String(after["appt_date"]), adminLang())} ${formatTime(String(after["appt_time"]), adminLang())}`,
       );
     if (before["branch_id"] !== after["branch_id"])
       lines.push(`Branch: ${branchName(String(before["branch_id"]))} → ${branchName(String(after["branch_id"]))}`);
-    return lines.length > 0 ? lines : ["Details updated"];
+    return lines.length > 0 ? lines : [tr("Details updated")];
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Appointment history</DialogTitle>
-          <DialogDescription>
-            Every change to booking #{appointment.booking_number}, newest first.
-          </DialogDescription>
+          <DialogTitle>{tr("Appointment history")}</DialogTitle>
+          <DialogDescription>{tr("Every change to booking #")}{appointment.booking_number}{tr(", newest first.")}{" "}</DialogDescription>
         </DialogHeader>
         {history.isPending ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">{tr("Loading…")}</p>
         ) : history.isError ? (
-          <p className="text-sm text-destructive">Could not load the history.</p>
+          <p className="text-sm text-destructive">{tr("Could not load the history.")}</p>
         ) : (
           <ol className="space-y-3">
             {history.data.map((row) => (

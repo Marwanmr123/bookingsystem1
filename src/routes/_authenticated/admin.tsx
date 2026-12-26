@@ -1,10 +1,11 @@
+import { setAdminLang, tr } from "@/lib/admin-i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { CalendarClock, CalendarDays, ExternalLink, LayoutDashboard, LogOut, Settings, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { useForceEnglish } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async () => {
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
     const { data, error } = await supabase.rpc("claim_admin_access");
     return { hasAccess: !error && data === true };
   },
-  head: () => ({ meta: [{ title: "Clinic dashboard" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: tr("Clinic dashboard") }, { name: "robots", content: "noindex" }] }),
   component: AdminLayout,
 });
 
@@ -25,7 +26,8 @@ const NAV = [
 ] as const;
 
 function AdminLayout() {
-  useForceEnglish();
+  const { lang, setLang } = useLang();
+  setAdminLang(lang);
   const { hasAccess, user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -41,32 +43,28 @@ function AdminLayout() {
     return (
       <div className="grid min-h-screen place-items-center bg-secondary px-4">
         <div className="max-w-md rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
-          <h1 className="text-2xl font-semibold text-foreground">No dashboard access</h1>
+          <h1 className="text-2xl font-semibold text-foreground">{tr("No dashboard access")}</h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            {user.email} is signed in but has not been given access to the clinic dashboard. Ask the clinic admin
-            to add you.
-          </p>
-          <Button className="mt-6" onClick={() => void signOut()}>
-            Sign out
-          </Button>
+            {user.email}{" "}{tr("is signed in but has not been given access to the clinic dashboard. Ask the clinic admin to add you.")}{" "}</p>
+          <Button className="mt-6" onClick={() => void signOut()}>{tr("Sign out")}{" "}</Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-muted md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+    <div key={lang} dir={lang === "ar" ? "rtl" : "ltr"} className="min-h-screen bg-muted md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:flex md:h-screen md:flex-col">
         <div className="flex items-center justify-between gap-3 px-5 py-4 md:py-6">
           <div className="min-w-0">
-            <p className="font-display text-lg font-semibold">Clinic dashboard</p>
+            <p className="font-display text-lg font-semibold">{tr("Clinic dashboard")}</p>
             <p className="truncate text-xs text-sidebar-foreground/60">{user.email}</p>
           </div>
           <Button
             variant="ghost"
             size="icon"
             className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:hidden"
-            aria-label="Sign out"
+            aria-label={tr("Sign out")}
             onClick={() => void signOut()}
           >
             <LogOut />
@@ -81,7 +79,7 @@ function AdminLayout() {
               className="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[status=active]:bg-sidebar-primary data-[status=active]:text-sidebar-primary-foreground"
             >
               <Icon className="size-4 shrink-0" />
-              {label}
+              {tr(label)}
             </Link>
           ))}
         </nav>
@@ -90,20 +88,21 @@ function AdminLayout() {
             to="/"
             className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           >
-            <ExternalLink className="size-4" />
-            View website
-          </Link>
+            <ExternalLink className="size-4" />{tr("View website")}{" "}</Link>
           <button
             type="button"
             onClick={() => void signOut()}
             className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           >
-            <LogOut className="size-4" />
-            Sign out
-          </button>
+            <LogOut className="size-4" />{tr("Sign out")}{" "}</button>
         </div>
       </aside>
       <main className="min-w-0 p-4 sm:p-6 lg:p-8">
+        <div className="mb-3 flex justify-end">
+          <Button variant="outline" size="sm" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
+            {lang === "ar" ? "English" : "عربي"}
+          </Button>
+        </div>
         <Outlet />
       </main>
     </div>

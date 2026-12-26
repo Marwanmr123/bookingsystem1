@@ -1,3 +1,4 @@
+import { tr } from "@/lib/admin-i18n";
 import { STATUS_LABELS, type AppointmentStatus } from "@/lib/admin-data";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,7 @@ export function StatusBadge({ status }: { status: AppointmentStatus }) {
       )}
     >
       <span className="size-1.5 rounded-full bg-current" />
-      {STATUS_LABELS[status]}
+      {tr(STATUS_LABELS[status])}
     </span>
   );
 }
