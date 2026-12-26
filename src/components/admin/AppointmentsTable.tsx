@@ -35,7 +35,7 @@ export function AppointmentsTable({ appointments, emptyText }: { appointments: A
       toast.success(
         variables.status === "cancelled"
           ? "Appointment cancelled. The time is free again."
-          : "Appointment marked as confirmed",
+          : `Appointment marked as ${variables.status}`,
       );
       void queryClient.invalidateQueries({ queryKey: ["admin"] });
       void queryClient.invalidateQueries({ queryKey: ["availability"] });
@@ -90,7 +90,10 @@ export function AppointmentsTable({ appointments, emptyText }: { appointments: A
                 <TableCell>
                   <StatusBadge status={appointment.status} />
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right whitespace-nowrap">
+                  <Button variant="outline" size="sm" className="me-1" onClick={() => setDialog({ kind: "report", appointment })}>
+                    Add report
+                  </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
@@ -107,6 +110,11 @@ export function AppointmentsTable({ appointments, emptyText }: { appointments: A
                           onSelect={() => setStatus.mutate({ id: appointment.id, status: "confirmed" })}
                         >
                           Mark as confirmed
+                        </DropdownMenuItem>
+                      )}
+                      {appointment.status !== "pending" && (
+                        <DropdownMenuItem onSelect={() => setStatus.mutate({ id: appointment.id, status: "pending" })}>
+                          Mark as pending
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuItem onSelect={() => setDialog({ kind: "reschedule", appointment })}>

@@ -497,7 +497,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "staff"
-      appointment_status: "confirmed" | "cancelled" | "postponed"
+      appointment_status: "pending" | "confirmed" | "cancelled" | "postponed"
       patient_gender: "male" | "female"
       schedule_exception_kind: "closed" | "blocked" | "extra"
     }
@@ -628,7 +628,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "staff"],
-      appointment_status: ["confirmed", "cancelled", "postponed"],
+      appointment_status: ["pending", "confirmed", "cancelled", "postponed"],
       patient_gender: ["male", "female"],
       schedule_exception_kind: ["closed", "blocked", "extra"],
     },

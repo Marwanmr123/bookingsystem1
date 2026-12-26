@@ -16,6 +16,7 @@ export type ExceptionKind = Enums<"schedule_exception_kind">;
 export const ADMIN_REFRESH_MS = 20_000;
 
 export const STATUS_LABELS: Record<AppointmentStatus, string> = {
+  pending: "Pending",
   confirmed: "Confirmed",
   cancelled: "Cancelled",
   postponed: "Postponed",

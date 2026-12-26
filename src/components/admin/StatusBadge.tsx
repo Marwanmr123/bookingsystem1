@@ -2,6 +2,7 @@ import { STATUS_LABELS, type AppointmentStatus } from "@/lib/admin-data";
 import { cn } from "@/lib/utils";
 
 const STYLES: Record<AppointmentStatus, string> = {
+  pending: "bg-muted text-muted-foreground",
   confirmed: "bg-success-soft text-success",
   cancelled: "bg-destructive-soft text-destructive",
   postponed: "bg-warning-soft text-warning",

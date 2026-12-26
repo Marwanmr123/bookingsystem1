@@ -36,7 +36,7 @@ export function validatePatient(
 
   const phone = normalizePhone(input.phone);
   if (!input.phone.trim()) errors.phone = "required";
-  else if (phone.length < 8 || phone.length > 15) errors.phone = "invalid";
+  else if (!/^01[0125]\d{8}$/.test(phone)) errors.phone = "invalid";
 
   const ageText = input.age.trim();
   const age = Number(ageText);

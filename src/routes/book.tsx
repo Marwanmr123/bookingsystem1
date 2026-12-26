@@ -227,6 +227,30 @@ function BookPage() {
 
           {step === 2 && branchId && (
             <div>
+              <p className="mb-5 rounded-xl bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground">
+                {lang === "ar"
+                  ? "كل فرع ليه مواعيد مخصصة. لو ملقتش الميعاد المناسب ليك، شوف فرع تاني."
+                  : "Each branch has its own hours. If no time suits you, check another branch."}
+              </p>
+              <div className="mb-6 grid gap-2 sm:grid-cols-3">
+                {branches.map((item) => (
+                  <Button
+                    key={item.id}
+                    type="button"
+                    variant={item.id === branchId ? "default" : "outline"}
+                    aria-pressed={item.id === branchId}
+                    onClick={() => {
+                      if (item.id === branchId) return;
+                      setBranchId(item.id);
+                      setDate(null);
+                      setTime(null);
+                    }}
+                  >
+                    <MapPin />
+                    {pick(item.name_en, item.name_ar)}
+                  </Button>
+                ))}
+              </div>
               <h2 className="text-xl font-semibold text-foreground">{branch ? pick(branch.name_en, branch.name_ar) : ""}</h2>
               <div className="mt-6">
                 <SlotPicker

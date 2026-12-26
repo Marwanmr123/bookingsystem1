@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/admin/appointments")({
 });
 
 function isStatus(value: string | undefined): value is AppointmentStatus {
-  return value === "confirmed" || value === "cancelled" || value === "postponed";
+  return value === "pending" || value === "confirmed" || value === "cancelled" || value === "postponed";
 }
 
 function AppointmentsPage() {
