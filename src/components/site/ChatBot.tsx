@@ -16,13 +16,20 @@ export function ChatBot() {
   const [date, setDate] = useState("");
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [times, setTimes] = useState<string[]>([]);
+  const [dayBranches, setDayBranches] = useState<Branch[]>([]);
   const days = Array.from({ length: 14 }, (_, i) =>
     new Date(Date.now() + i * 86400000).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }));
 
   const load = async (day: string) => {
     setDate(day);
     setAnswers([]);
-    const { data } = await supabase.rpc("working_times", { p_date: day });
+    setDayBranches([]);
+    const [{ data }, branches] = await Promise.all([
+      supabase.rpc("working_times", { p_date: day }),
+      supabase.from("branches").select("id, name_ar, name_en").order("sort_order"),
+    ]);
+    const ids = new Set((data ?? []).map((r) => r.branch_id));
+    setDayBranches((branches.data ?? []).filter((b) => ids.has(b.id)));
     setTimes([...new Set((data ?? []).map((r) => r.slot_time.slice(0, 5)))].sort());
   };
 
@@ -59,6 +66,12 @@ export function ChatBot() {
               </button>
             ))}
           </div>
+          {dayBranches.length > 0 && (
+            <p className="rounded-xl bg-secondary p-3 text-sm">
+              {L("الدكتور موجود اليوم ده في: ", "The doctor is at: ")}
+              <strong>{dayBranches.map((b) => pick(b.name_en, b.name_ar)).join(lang === "ar" ? "، " : ", ")}</strong>
+            </p>
+          )}
           {date && <p className="font-bold">{times.length ? L("اختار الساعة", "Pick a time") : L("الدكتور غير متوفر في اليوم ده.", "The doctor is not available that day.")}</p>}
           <div className="flex flex-wrap gap-2">
             {times.map((t) => <button type="button" key={t} className={chip} onClick={() => void check(t)}>{t}</button>)}

@@ -22,7 +22,7 @@ function Eyebrow({ children }: { children: string }) {
 }
 
 export function Hero() {
-  const { t, pick } = useLang();
+  const { t, pick, lang } = useLang();
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const name = pick(settings?.doctor_name_en, settings?.doctor_name_ar);
 
@@ -61,6 +61,9 @@ export function Hero() {
               </li>
             ))}
           </ul>
+          <Button asChild size="lg" variant="outline" className="mt-3 h-12 w-full max-w-xl rounded-xl bg-background text-base">
+            <Link to="/my">{lang === "ar" ? "متابعة حجوزاتي / تقاريري" : "My bookings / reports"}</Link>
+          </Button>
         </div>
         <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
           <div className="absolute -end-4 -bottom-4 h-full w-full rounded-[2rem] bg-highlight/60" />
